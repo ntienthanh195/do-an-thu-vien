@@ -77,6 +77,7 @@ static NutDocGia* XoayTrai(NutDocGia* root)
     return rootMoi;
 }
 
+// [THANH] Thành phụ trách.
 static NutDocGia* XoayPhai(NutDocGia* root)
 {
     NutDocGia* rootMoi = root->left;
@@ -131,6 +132,7 @@ static NutDocGia* XoayPhai(NutDocGia* root)
     return rootMoi;
 }
 
+// [THANH] Thành phụ trách.
 static NutDocGia* ThemDocGiaAVL(NutDocGia* root, const DocGia &docgiamoi)
 {
     if (root == nullptr)
@@ -219,11 +221,13 @@ return root;
 
 }
 
+// [THANH] Thành phụ trách.
 void them_cay(CayDocGia &caydocgia, const DocGia &docGiaMoi)
 {
     caydocgia.root = ThemDocGiaAVL(caydocgia.root, docGiaMoi);
 }
 
+// [THANH] Thành phụ trách.
 static NutDocGia* CanBangLai(NutDocGia* root)
 {
     if (root == nullptr)
@@ -284,6 +288,7 @@ static NutDocGia* CanBangLai(NutDocGia* root)
     return root;
 }
 
+// [THANH] Thành phụ trách.
 static NutDocGia* TachNutNhoNhat(NutDocGia* root, NutDocGia* &nutNhoNhat)
 {
     if (root == nullptr)
@@ -306,6 +311,7 @@ static NutDocGia* TachNutNhoNhat(NutDocGia* root, NutDocGia* &nutNhoNhat)
     return CanBangLai(root);
 }
 
+// [THANH] Thành phụ trách.
 static NutDocGia* XoaNutAVL(NutDocGia* root, int mathe)
 {
     if (root == nullptr)
@@ -361,6 +367,7 @@ static NutDocGia* XoaNutAVL(NutDocGia* root, int mathe)
     return CanBangLai(root);
 }
 
+// [THANH] Thành phụ trách.
 void XoaDocGia(CayDocGia &caydocgia, int mathe)
 {
     NutDocGia* p = tim_cay(caydocgia, mathe);
@@ -425,6 +432,7 @@ bool HieuChinhDocGia(CayDocGia &caydocgia, int mathe,
     return true;
 }
 
+// [THANH] Thành phụ trách.
 int SinhMaTheTiepTheo(int &maTheDaCap)
 {
     maTheDaCap = maTheDaCap + 1;

@@ -183,6 +183,15 @@ bool HieuChinhDocGia(CayDocGia &caydocgia, int mathe, string Ho, string Ten, str
 int SinhMaTheTiepTheo(int &maTheDaCap);
 void XoaDocGia(CayDocGia &caydocgia, int mathe);
 
+// [THANH] Thành phụ trách: mượn trả và lưu đọc dữ liệu độc giả.
+bool DanhDauMatSach(NutDocGia &docgia, const string &masach);
+bool MuonSach(CayDocGia &cay, int mathe, CuonSach &cuon, const NgayThang &ngayMuon);
+bool TraSach(CayDocGia &cay, int mathe, CuonSach &cuon, const NgayThang &ngayTra);
+bool DocMotLuotMuon(ifstream &file, MuonTra &luotMuon);
+bool DocMotDocGia(ifstream &file, CayDocGia &cay);
+bool GhiMotLuotMuon(ofstream &file, const MuonTra &luotMuon);
+bool GhiMotDocGia(ofstream &file, const NutDocGia &docgia);
+
 // [THAI] Cac ham tu chuc nang c, e va phan ho tro j (be7fa70).
 bool KhoangTrang(unsigned char c);
 void ManHinhNhapDauSach(ThuVien &tv);

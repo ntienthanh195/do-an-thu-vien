@@ -105,3 +105,28 @@ void HuyDanhSachMuonTra(NutDocGia &docgia)
 
     docgia.thongTin.dsMuonTra = nullptr;
 }
+
+// [THANH] Thành phụ trách.
+bool DanhDauMatSach(NutDocGia &docgia, const string &masach)
+{
+    MuonTra* p=docgia.thongTin.dsMuonTra;
+    if(p==nullptr)
+    {
+        return false;
+    }
+    while(p->maSach!=masach || p->trangThai ==1 || p->trangThai ==2)
+    {
+        p=p->next;
+        if(p==nullptr)
+    {
+        return false;
+    }
+    }
+
+    if(p->maSach==masach)
+    {
+        p->trangThai=2;
+        return true;
+    }
+    return false;
+}
