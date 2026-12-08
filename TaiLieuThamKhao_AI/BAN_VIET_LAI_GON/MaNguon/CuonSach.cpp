@@ -55,7 +55,7 @@ CuonSach *TimCuonSachTrongDauSach(const DauSach &d, const string &ma)
 
 // [THAI] Tim mot cuon theo ma sach trong ca thu vien.
 // dauSach nhan ve dau sach chua cuon do (de lay ten sach).
-CuonSach *TimCuonSachToanCuc(const sDanhSachDauSach &ds, const string &ma, DauSach *&dauSach)
+CuonSach *TimCuonSachToanCuc(const DanhSachDauSach &ds, const string &ma, DauSach *&dauSach)
 {
     dauSach = TimDauSachTheoISBN(ds, TachISBNTuMaSach(ma));
     if (dauSach == nullptr)
