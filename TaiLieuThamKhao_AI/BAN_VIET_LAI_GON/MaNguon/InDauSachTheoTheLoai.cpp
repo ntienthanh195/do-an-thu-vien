@@ -1,13 +1,13 @@
 #include "00_KhaiBaoChung.h"
 
-/* ============================================================
+/* 
    d. IN DAU SACH THEO TUNG THE LOAI, trong moi the loai thi ten sach tang dan.
 
    Mang goc da tang dan theo ten sach va khong duoc doi thu tu. Vi vay chep cac con tro
    sang mot mang tam roi sap mang tam theo the loai bang sap xep chen (insertion sort).
    Sap xep chen la thuat toan on dinh: hai dau sach cung the loai giu nguyen thu tu cu,
    tuc la van tang dan theo ten sach, nen khong can so sanh ten lan nua.
-   ============================================================ */
+*/
 
 static void SapXepTheoTheLoai(DauSach *a[], int n)
 {

@@ -12,43 +12,43 @@ bool HopLeDauSach(const DauSach &d, string &loi)
 {
     if (d.ISBN.size() != 13)
     {
-        loi = "ISBN phải gồm đúng 13 chữ số.";
+        loi = "ISBN phai gom dung 13 chu so.";
         return false;
     }
     for (int i = 0; i < 13; ++i)
     {
         if (d.ISBN[i] < '0' || d.ISBN[i] > '9')
         {
-            loi = "ISBN phải gồm đúng 13 chữ số.";
+            loi = "ISBN phai gom dung 13 chu so.";
             return false;
         }
     }
     if (!HopLeVanBan(d.tenSach))
     {
-        loi = "Tên sách không hợp lệ.";
+        loi = "Ten sach khong hop le.";
         return false;
     }
-    if (d.soTrang < 1)
+    if (d.soTrang < 1 || d.soTrang > 10000)
     {
-        loi = "Số trang phải lớn hơn 0.";
+        loi = "So trang khong hop le.";
         return false;
     }
     if (!HopLeVanBan(d.tacGia))
     {
-        loi = "Tên tác giả không hợp lệ.";
+        loi = "Ten tac gia khong hop le.";
         return false;
     }
     // Chi kiem nam > 0. Dieu kien "khong vuot qua nam hien tai" nam o man hinh nhap,
     // vi ham nay con duoc goi khi doc file: neu dong ho may bi dat lui nam thi
     // khong duoc coi file hop le la file hong.
-    if (d.namXuatBan < 1)
+    if (d.namXuatBan < 1 && d.namXuatBan <= HomNay().nam)
     {
-        loi = "Năm xuất bản phải lớn hơn 0.";
+        loi = "Nam xuat ban khong hop le.";
         return false;
     }
     if (!HopLeVanBan(d.theLoai))
     {
-        loi = "Thể loại không hợp lệ.";
+        loi = "The loai khong hop le.";
         return false;
     }
     return true;
@@ -96,14 +96,14 @@ bool ThemDauSach(DanhSachDauSach &ds, const DauSach &d, string &loi)
 {
     if (ds.soLuong >= MAX_DAU_SACH)
     {
-        loi = "Danh sách đầu sách đã đầy.";
+        loi = "Danh sach dau sach da day.";
         return false;
     }
     if (!HopLeDauSach(d, loi))
         return false;
     if (TimDauSachTheoISBN(ds, d.ISBN) != nullptr)
     {
-        loi = "ISBN đã tồn tại, không thể thêm trùng.";
+        loi = "ISBN da ton tai.";
         return false;
     }
 
