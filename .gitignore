@@ -27,3 +27,6 @@ DuLieu/runtime/
 !.env.example
 Thumbs.db
 .DS_Store
+
+# Runtime data after the three-part reorganization
+03_CodeNhom/DuLieu/runtime/
