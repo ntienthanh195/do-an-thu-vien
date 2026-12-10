@@ -1,37 +1,8 @@
 #include "00_KhaiBaoChung.h"
 
-/* ============================================================
-   a. QUAN LY THE DOC GIA: them / xoa / hieu chinh
-   Danh sach the doc gia la cay nhi phan tim kiem, khoa la ma the.
 
-   Ma the do chuong trinh cap tang dan (ma lon nhat + 1). Voi cay nhi phan tim kiem thuong,
-   khoa tang dan lam nut moi luon nam ben phai, cay lech thanh danh sach lien ket va tim kiem
-   mat O(n). Vi vay cay duoc giu can bang theo AVL: moi nut co them truong height (chieu cao
-   cua nut) de tinh he so can bang = cao trai - cao phai trong O(1). Sau moi lan them/xoa,
-   neu he so vuot qua 1 hoac nho hon -1 thi xoay trai / xoay phai de can bang lai.
-   Nho do tim, them, xoa luon la O(log n).
-   ============================================================ */
-
-// [THANH] Phan code Thanh cung cap/phu trach.
-NutDocGia* tim_cay(CayDocGia &caydocgia, int x)
-{
-    NutDocGia* p = caydocgia;
-
-    while (p != nullptr)
-    {
-        if (x < p->thongTin.maThe)
-            p = p->left;
-        else if (x > p->thongTin.maThe)
-            p = p->right;
-        else if (x == p->thongTin.maThe)
-            return p;
-    }
-
-    return nullptr;
-}
-
-// [THANH] Phan code Thanh cung cap/phu trach.
-// Them va xoa tren cay AVL theo ma the.
+// [THANH] Phan code Thanh cung cap/phu trach file nay.
+// tinh chat avl tree
 static NutDocGia* XoayTrai(NutDocGia* root)
 {
     NutDocGia* rootMoi = root->right;
@@ -140,6 +111,103 @@ static NutDocGia* XoayPhai(NutDocGia* root)
     return rootMoi;
 }
 
+static NutDocGia* TachNutNhoNhat(NutDocGia* root, NutDocGia* &nutNhoNhat)
+{
+    if (root == nullptr)
+    {
+        nutNhoNhat = nullptr;
+        return nullptr;
+    }
+
+    if (root->left == nullptr)
+    {
+        nutNhoNhat = root;
+
+        NutDocGia* conPhai = root->right;
+        nutNhoNhat->right = nullptr;
+
+        return conPhai;
+    }
+
+    root->left = TachNutNhoNhat(root->left, nutNhoNhat);
+    return CanBangLai(root);
+}
+
+static NutDocGia* CanBangLai(NutDocGia* root)
+{
+    if (root == nullptr)
+        return nullptr;
+
+    int caoTrai = 0;
+    int caoPhai = 0;
+
+    if (root->left != nullptr)
+        caoTrai = root->left->height;
+
+    if (root->right != nullptr)
+        caoPhai = root->right->height;
+
+    if (caoTrai >= caoPhai)
+        root->height = caoTrai + 1;
+    else
+        root->height = caoPhai + 1;
+
+    int heSoCanBang = caoTrai - caoPhai;
+
+    if (heSoCanBang > 1)
+    {
+        NutDocGia* conTrai = root->left;
+        int caoTraiCuaCon = 0;
+        int caoPhaiCuaCon = 0;
+
+        if (conTrai->left != nullptr)
+            caoTraiCuaCon = conTrai->left->height;
+
+        if (conTrai->right != nullptr)
+            caoPhaiCuaCon = conTrai->right->height;
+
+        if (caoPhaiCuaCon > caoTraiCuaCon)
+            root->left = XoayTrai(conTrai);
+
+        return XoayPhai(root);
+    }
+
+    if (heSoCanBang < -1)
+    {
+        NutDocGia* conPhai = root->right;
+        int caoTraiCuaCon = 0;
+        int caoPhaiCuaCon = 0;
+
+        if (conPhai->left != nullptr)
+            caoTraiCuaCon = conPhai->left->height;
+
+        if (conPhai->right != nullptr)
+            caoPhaiCuaCon = conPhai->right->height;
+
+        if (caoTraiCuaCon > caoPhaiCuaCon)
+            root->right = XoayPhai(conPhai);
+
+        return XoayTrai(root);
+    }
+
+    return root;
+}
+
+int MaTheLonNhat(CayDocGia caydocgia)
+{
+    if (caydocgia == nullptr)
+        return 0;
+    while (caydocgia->right != nullptr)
+        caydocgia = caydocgia->right;
+    return caydocgia->thongTin.maThe;
+}
+
+int SinhMaTheTiepTheo(int &maTheDaCap)
+{
+    maTheDaCap = maTheDaCap + 1;
+    return maTheDaCap;
+}
+
 static NutDocGia* ThemDocGiaAVL(NutDocGia* root, const DocGia &docgiamoi)
 {
     if (root == nullptr)
@@ -228,7 +296,6 @@ return root;
 
 }
 
-// [THANH] Them mot doc gia vao cay AVL. Tra ve false neu ma the da co.
 bool them_cay(CayDocGia &caydocgia, const DocGia &docGiaMoi)
 {
     if (tim_cay(caydocgia, docGiaMoi.maThe) != nullptr)
@@ -237,87 +304,7 @@ bool them_cay(CayDocGia &caydocgia, const DocGia &docGiaMoi)
     return true;
 }
 
-static NutDocGia* CanBangLai(NutDocGia* root)
-{
-    if (root == nullptr)
-        return nullptr;
-
-    int caoTrai = 0;
-    int caoPhai = 0;
-
-    if (root->left != nullptr)
-        caoTrai = root->left->height;
-
-    if (root->right != nullptr)
-        caoPhai = root->right->height;
-
-    if (caoTrai >= caoPhai)
-        root->height = caoTrai + 1;
-    else
-        root->height = caoPhai + 1;
-
-    int heSoCanBang = caoTrai - caoPhai;
-
-    if (heSoCanBang > 1)
-    {
-        NutDocGia* conTrai = root->left;
-        int caoTraiCuaCon = 0;
-        int caoPhaiCuaCon = 0;
-
-        if (conTrai->left != nullptr)
-            caoTraiCuaCon = conTrai->left->height;
-
-        if (conTrai->right != nullptr)
-            caoPhaiCuaCon = conTrai->right->height;
-
-        if (caoPhaiCuaCon > caoTraiCuaCon)
-            root->left = XoayTrai(conTrai);
-
-        return XoayPhai(root);
-    }
-
-    if (heSoCanBang < -1)
-    {
-        NutDocGia* conPhai = root->right;
-        int caoTraiCuaCon = 0;
-        int caoPhaiCuaCon = 0;
-
-        if (conPhai->left != nullptr)
-            caoTraiCuaCon = conPhai->left->height;
-
-        if (conPhai->right != nullptr)
-            caoPhaiCuaCon = conPhai->right->height;
-
-        if (caoTraiCuaCon > caoPhaiCuaCon)
-            root->right = XoayPhai(conPhai);
-
-        return XoayTrai(root);
-    }
-
-    return root;
-}
-
-static NutDocGia* TachNutNhoNhat(NutDocGia* root, NutDocGia* &nutNhoNhat)
-{
-    if (root == nullptr)
-    {
-        nutNhoNhat = nullptr;
-        return nullptr;
-    }
-
-    if (root->left == nullptr)
-    {
-        nutNhoNhat = root;
-
-        NutDocGia* conPhai = root->right;
-        nutNhoNhat->right = nullptr;
-
-        return conPhai;
-    }
-
-    root->left = TachNutNhoNhat(root->left, nutNhoNhat);
-    return CanBangLai(root);
-}
+// xoa the doc gia
 
 static NutDocGia* XoaNutAVL(NutDocGia* root, int mathe)
 {
@@ -374,8 +361,6 @@ static NutDocGia* XoaNutAVL(NutDocGia* root, int mathe)
     return CanBangLai(root);
 }
 
-// [THANH] Chi xoa the chua tung muon sach, de khong mat lich su muon tra
-// (lich su con dung cho thong ke top 10 va kiem tra qua han).
 bool XoaDocGia(CayDocGia &caydocgia, int mathe, string &loi)
 {
     NutDocGia* p = tim_cay(caydocgia, mathe);
@@ -395,7 +380,7 @@ bool XoaDocGia(CayDocGia &caydocgia, int mathe, string &loi)
     return true;
 }
 
-// [THANH]
+// hieu chinh the doc gia
 bool HieuChinhDocGia(CayDocGia &caydocgia, int mathe, string Ho, string Ten, string Phai,
                      int trangthaiThe)
 {
@@ -410,24 +395,12 @@ bool HieuChinhDocGia(CayDocGia &caydocgia, int mathe, string Ho, string Ten, str
     return true;
 }
 
+// giai phong bo nho cay doc gia
+// Chi xoa the chua tung muon sach, de khong mat lich su muon tra
+// (lich su con dung cho thong ke top 10 va kiem tra qua han).
 // Ma the lon nhat dang co = nut ngoai cung ben phai cua cay. Cay rong tra ve 0.
-int MaTheLonNhat(CayDocGia caydocgia)
-{
-    if (caydocgia == nullptr)
-        return 0;
-    while (caydocgia->right != nullptr)
-        caydocgia = caydocgia->right;
-    return caydocgia->thongTin.maThe;
-}
-
-// [THANH] Cap ma the tiep theo tu moc ma da cap.
-int SinhMaTheTiepTheo(int &maTheDaCap)
-{
-    maTheDaCap = maTheDaCap + 1;
-    return maTheDaCap;
-}
-
-// [THANH] Huy cay theo thu tu sau (LRN): huy hai cay con truoc roi moi huy nut goc.
+// Cap ma the tiep theo tu moc ma da cap.
+// Huy cay theo thu tu sau (LRN): huy hai cay con truoc roi moi huy nut goc.
 void Huydocgia(NutDocGia *&nutdocgia)
 {
     if (nutdocgia != nullptr)
@@ -440,14 +413,12 @@ void Huydocgia(NutDocGia *&nutdocgia)
     }
 }
 
-// [THANH]
 void HuyCayDocGia(CayDocGia &caydocgia)
 {
     Huydocgia(caydocgia);
 }
 
-/* ===================== MAN HINH ===================== */
-
+// giao dien them/xoa/hieu chinh the doc gia
 void InThongTinDocGia(int x, int y, const NutDocGia &docgia)
 {
     const DocGia &dg = docgia.thongTin;
