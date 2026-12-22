@@ -2,7 +2,7 @@
 
 // [THAI] Phan code Thai cung cap o commit 5c03ecf; giu logic hien co.
 bool HopLeTenSach(const string &s){
-    if(s.empty() || s.size() > 150) return false;
+    if(s == "" || DoDaiChuoi(s) > 150) return false;
     if(LaChuoiRong(s)) return false;
     bool CoKyTuHopLe = false;
     for(char c : s){
@@ -20,7 +20,7 @@ bool HopLeTenSach(const string &s){
 bool HopLeDauSach(const DauSach &d, string &loi){
     // KIEM TRA ISBN
     string ch_ISBN = ChuanHoaISBN(d.ISBN);
-    if(static_cast<int>(ch_ISBN.size()) != 13){
+    if(DoDaiChuoi(ch_ISBN) != 13){
         loi = "ISBN chi bao gom 13 so!\n";
         return false;
     }
@@ -55,13 +55,13 @@ bool HopLeDauSach(const DauSach &d, string &loi){
         loi = "Ten sach khong hop le!\n";
         return false;
     }
-    loi.clear();
+    loi = "";
     return true;
 }
 
 DauSach *TimDauSachTheoISBN(const DanhSachDauSach &ds, const string &isbn){
     string isbn_chuanhoa = ChuanHoaISBN(isbn);
-    if(isbn_chuanhoa.size() == 0) return nullptr;
+    if(isbn_chuanhoa == "") return nullptr;
     for(int i = 0; i < ds.soLuong; ++i){
         if(ds.ds[i] != nullptr && ds.ds[i]->ISBN == isbn_chuanhoa) return ds.ds[i];
     }
@@ -114,8 +114,10 @@ bool ThemDauSach(DanhSachDauSach &ds, const DauSach &d, string &loi){
     }
     // chuẩn hóa ISBN, TEN SACH, TAC GIA, THE LOAI O HAM ManHinhNhapDauSach
     ds.ds[vitriChen] = new DauSach(d);
+    // Luu cung dang 13 chu so ma ham tim va ham kiem tra trung su dung.
+    ds.ds[vitriChen]->ISBN = ChuanHoaISBN(d.ISBN);
     ++ds.soLuong;
-    loi.clear();
+    loi = "";
     return true;
 }
 
@@ -137,21 +139,22 @@ void HuyDanhSachDauSach(DanhSachDauSach &ds)
 
 /* ===================== MAN HINH ===================== */
 
-// Nhap so cuon va vi tri, roi them cac cuon vao dau sach d. Tra ve so cuon da them.
-static int NhapCacCuonSach(DauSach &d, int y)
+// [AI] Chi doc du lieu tam. Esc o mot trong hai o se huy ca phieu.
+static int NhapSoCuonVaViTri(const DanhSachDauSach &ds, int y, string &viTri)
 {
     InTai(4, y, "Số cuốn thêm   :");
     InTai(4, y + 2, "Vị trí A-01-01 :");
 
+    InTai(35, y, "Nhập 1 đến 999 cuốn, ví dụ 3");
     int soCuon = 0;
-    string viTri = "";
+    viTri = "";
     while (true)
     {
         if (!NhapSo(22, y, 3, soCuon))
             return 0;
-        if (!NhapChuoi(22, y + 2, 7, false, viTri))
+        if (!NhapCoGoiY({22, y + 2, 7}, viTri, VI_TRI, &ds))
             return 0;
-        if (viTri.size() > 0 && viTri[0] >= 'a' && viTri[0] <= 'z')
+        if (viTri != "" && viTri[0] >= 'a' && viTri[0] <= 'z')
             viTri[0] = (char)(viTri[0] - 32);
         if (soCuon < 1)
             ThongBao("Số cuốn phải lớn hơn 0.", true);
@@ -160,9 +163,13 @@ static int NhapCacCuonSach(DauSach &d, int y)
         else
             break;
     }
+    return soCuon;
+}
+
+static void ThemCacCuon(DauSach &d, int soCuon, const string &viTri)
+{
     for (int i = 0; i < soCuon; ++i)
         ThemCuonSach(d, viTri, SACH_CHO_MUON);
-    return soCuon;
 }
 
 // [THAI] Nhap dau sach moi. Moi o duoc kiem tra ngay sau khi nhap, sai thi nhap lai o do.
@@ -178,16 +185,21 @@ static void ManHinhThemDauSach(DanhSachDauSach &ds, CayDocGia &cay)
         InTai(4, 13, "Năm xuất bản   :");
         InTai(4, 15, "Thể loại       :");
 
+        SetColor(MAU_XAM, MAU_DEN);
+        InTai(44, 5, "13 chữ số, chưa có trong thư viện");
+        InTai(35, 9, "Từ 1 đến 10000, ví dụ 320");
+        InTai(35, 13, "Từ 1 đến " + SoThanhChuoi(HomNay().nam));
+        SetColor(MAU_TRANG, MAU_DEN);
         DauSach d;
         string loi;
 
         // --- 1. ISBN: dung 13 chu so va chua co trong thu vien ---
         while (true)
         {
-            if (!NhapChuoi(22, 5, 17, false, d.ISBN)) return;
+            if (!NhapCoGoiY({22, 5, 17}, d.ISBN, ISBN_MOI, &ds)) return;
             d.ISBN = ChuanHoaISBN(d.ISBN);
 
-            bool hopLe = (d.ISBN.size() == 13);
+            bool hopLe = (DoDaiChuoi(d.ISBN) == 13);
             for (int i = 0; hopLe && i < 13; ++i)
             {
                 if (d.ISBN[i] < '0' || d.ISBN[i] > '9')
@@ -204,7 +216,7 @@ static void ManHinhThemDauSach(DanhSachDauSach &ds, CayDocGia &cay)
         // --- 2. Ten sach ---
         while (true)
         {
-            if (!NhapChuoi(22, 7, 60, false, d.tenSach)) return;
+            if (!NhapCoGoiY({22, 7, 60}, d.tenSach, TEN_MOI, &ds)) return;
             d.tenSach = ChuanHoaChuoiSach(d.tenSach);
             if (HopLeVanBan(d.tenSach))
                 break;
@@ -223,7 +235,7 @@ static void ManHinhThemDauSach(DanhSachDauSach &ds, CayDocGia &cay)
         // --- 4. Tac gia ---
         while (true)
         {
-            if (!NhapChuoi(22, 11, 40, false, d.tacGia)) return;
+            if (!NhapCoGoiY({22, 11, 40}, d.tacGia, TAC_GIA, &ds)) return;
             d.tacGia = ChuanHoaChuoiSach(d.tacGia);
             if (HopLeVanBan(d.tacGia))
                 break;
@@ -242,14 +254,18 @@ static void ManHinhThemDauSach(DanhSachDauSach &ds, CayDocGia &cay)
         // --- 6. The loai ---
         while (true)
         {
-            if (!NhapChuoi(22, 15, 30, false, d.theLoai)) return;
+            if (!NhapCoGoiY({22, 15, 30}, d.theLoai, THE_LOAI, &ds)) return;
             d.theLoai = ChuanHoaChuoiSach(d.theLoai);
             if (HopLeVanBan(d.theLoai))
                 break;
             ThongBao("Thể loại không được để trống, không chứa ký tự '|'.", true);
         }
 
-        // --- Thuc hien them ---
+        string viTri;
+        int soCuon = NhapSoCuonVaViTri(ds, 17, viTri);
+        if (soCuon == 0) return;
+
+        // Chi ghi vao danh sach sau khi da nhap du ca phieu.
         if (!ThemDauSach(ds, d, loi))
         {
             ThongBao("Thêm thất bại: " + loi, true);
@@ -258,12 +274,9 @@ static void ManHinhThemDauSach(DanhSachDauSach &ds, CayDocGia &cay)
 
         // danh ma sach tu dong cho cac cuon cua dau sach vua them
         DauSach *moi = TimDauSachTheoISBN(ds, d.ISBN);
-        int soCuon = NhapCacCuonSach(*moi, 17);
-        LuuSauThayDoi(ds, cay);
-        if (soCuon == 0)
-            ThongBao("Đã thêm đầu sách \"" + moi->tenSach + "\", chưa có cuốn nào.", false);
-        else
-            ThongBao("Đã thêm đầu sách \"" + moi->tenSach + "\" với " + SoThanhChuoi(soCuon) +
+        ThemCacCuon(*moi, soCuon, viTri);
+        if (!LuuSauThayDoi(ds, cay)) return;
+        ThongBao("Đã thêm đầu sách \"" + moi->tenSach + "\" với " + SoThanhChuoi(soCuon) +
                          " cuốn. Mã cuốn đầu: " + moi->ISBN + "#1", false);
     }
 }
@@ -277,7 +290,7 @@ static void ManHinhThemCuonSach(DanhSachDauSach &ds, CayDocGia &cay)
     DauSach *d = nullptr;
     while (d == nullptr)
     {
-        if (!NhapChuoi(22, 5, 17, false, isbn))
+        if (!NhapCoGoiY({22, 5, 48}, isbn, TIM_ISBN, &ds))
             return;
         d = TimDauSachTheoISBN(ds, ChuanHoaISBN(isbn));
         if (d == nullptr)
@@ -287,10 +300,12 @@ static void ManHinhThemCuonSach(DanhSachDauSach &ds, CayDocGia &cay)
     InTai(4, 7, "Tên sách       : " + d->tenSach);
     InTai(4, 9, "Số cuốn hiện có: " + SoThanhChuoi(DemCuonSach(d->dms)));
 
-    int soCuon = NhapCacCuonSach(*d, 11);
+    string viTri;
+    int soCuon = NhapSoCuonVaViTri(ds, 11, viTri);
     if (soCuon > 0)
     {
-        LuuSauThayDoi(ds, cay);
+        ThemCacCuon(*d, soCuon, viTri);
+        if (!LuuSauThayDoi(ds, cay)) return;
         ThongBao("Đã thêm " + SoThanhChuoi(soCuon) + " cuốn. Mã cuốn mới nhất: " +
                      d->ISBN + "#" + SoThanhChuoi(DemCuonSach(d->dms)), false);
     }
@@ -299,12 +314,12 @@ static void ManHinhThemCuonSach(DanhSachDauSach &ds, CayDocGia &cay)
 static void ManHinhThanhLySach(DanhSachDauSach &ds, CayDocGia &cay)
 {
     VeManHinh(3, "Thanh lý cuốn sách", "Enter: xác nhận mã sách    Esc: quay lại");
-    InTai(4, 5, "Mã sách (ISBN#N):");
+    InTai(4, 5, "Mã hoặc tên");
 
     string ma = "";
     while (true)
     {
-        if (!NhapChuoi(22, 5, 20, false, ma))
+        if (!NhapCoGoiY({22, 5, 48}, ma, TIM_CUON, &ds))
             return;
         DauSach *d = nullptr;
         CuonSach *cuon = TimCuonSachToanCuc(ds, ma, d);
@@ -317,7 +332,7 @@ static void ManHinhThanhLySach(DanhSachDauSach &ds, CayDocGia &cay)
         else if (XacNhan("Thanh lý cuốn " + ma + " của \"" + d->tenSach + "\"?"))
         {
             cuon->trangThai = SACH_THANH_LY;
-            LuuSauThayDoi(ds, cay);
+            if (!LuuSauThayDoi(ds, cay)) return;
             ThongBao("Đã thanh lý cuốn sách.", false);
         }
     }

@@ -121,15 +121,22 @@ void InTai(int x, int y, const string &s)
 // In chuoi s tai vi tri con tro hien tai, chiem dung "rong" o: chuoi dai thi cat, ngan thi them khoang trang.
 // Luon chua lai o cuoi cung lam khoang cach voi cot ke ben.
 // Dem theo ky tu: byte co dang 10xxxxxx la byte noi tiep cua mot chu co dau, in ra nhung khong tinh them o.
+static bool LaByteTiepTheo(unsigned char byte)
+{
+    // Trong UTF-8, cac byte tu 128 den 191 thuoc ky tu vua in.
+    return byte >= 128 && byte <= 191;
+}
+
 void InDuCot(const string &s, int rong)
 {
-    int soO = 0;
+    int soO = 0; // so cot da in, khac voi i la vi tri byte
     int i = 0;
-    while (i < (int)s.size() && soO < rong - 1)
+    int n = DoDaiChuoi(s);
+    while (i < n && soO < rong - 1)
     {
         cout << s[i];
         ++i;
-        while (i < (int)s.size() && ((unsigned char)s[i] & 0xC0) == 0x80)
+        while (i < n && LaByteTiepTheo(s[i]))
         {
             cout << s[i];
             ++i;
@@ -185,7 +192,7 @@ void VeKhung(int x, int y, int rong, int cao)
 // Ham dung gotoxy truc tiep vi no ve o ngoai vung noi dung.
 void VeMucMenu(int i, bool duocChon, bool dangDieuKhien)
 {
-    const string muc[SO_MUC_MENU] = {
+    static const string muc[SO_MUC_MENU] = {
         "Tổng quan",
         "Quản lý độc giả",
         "Danh sách độc giả",
@@ -301,11 +308,31 @@ bool XacNhan(const string &cauHoi)
     return dongY;
 }
 
+// Dung chung cho menu chinh va menu con. Vi tri dau la 0.
+int DoiMucChon(int chon, int phim, int soMuc)
+{
+    if (phim == PHIM_LEN)
+    {
+        if (chon == 0)
+            return soMuc - 1;
+        return chon - 1;
+    }
+
+    if (phim == PHIM_XUONG)
+    {
+        if (chon == soMuc - 1)
+            return 0;
+        return chon + 1;
+    }
+
+    return chon;
+}
+
 // Menu doc: len/xuong de di chuyen thanh sang, Enter de chon, Esc de thoat.
 // Tra ve vi tri muc duoc chon (tu 0), hoac -1 neu nhan Esc.
-int ChonMenu(int x, int y, int rong, const string muc[], int soMuc)
+int ChonMenu(int x, int y, int rong, const string muc[], int soMuc, int chon)
 {
-    int chon = 0;
+    if (chon < 0 || chon >= soMuc) chon = 0;
     while (true)
     {
         for (int i = 0; i < soMuc; ++i)
@@ -319,53 +346,394 @@ int ChonMenu(int x, int y, int rong, const string muc[], int soMuc)
         SetColor(MAU_TRANG, MAU_DEN);
 
         int phim = DocPhim();
-        if (phim == PHIM_LEN)
-            chon = (chon + soMuc - 1) % soMuc;
-        else if (phim == PHIM_XUONG)
-            chon = (chon + 1) % soMuc;
-        else if (phim == PHIM_ENTER)
+        if (phim == PHIM_ENTER)
             return chon;
-        else if (phim == PHIM_ESC)
+        if (phim == PHIM_ESC)
             return -1;
+
+        chon = DoiMucChon(chon, phim, soMuc);
     }
 }
 
-// O nhap mot dong tai (x, y), dai toi da doDai ky tu. Gia tri san co trong s duoc hien de sua.
-// Enter: xong, tra ve true. Esc: huy, tra ve false va giu nguyen s.
+// [AI] Bang tam chi giu mot trang ket qua. Khi go them, loc lai tu dau.
+struct DongGoiY
+{
+    string giaTri; // gia tri se dien vao o nhap
+    string cot1, cot2, cot3;
+};
+
+struct BangGoiY
+{
+    LoaiGoiY loai;
+    int trang = 0;    // trang dau tien la 0
+    int chon = -1;    // -1 nghia la dang go, chua chon dong nao
+    DongGoiY dong[SO_DONG_TRANG];
+    int soDong = 0;
+    int boQua = 0;
+    int sucChua = 0;
+    bool conTrangSau = false;
+};
+
+static void ThemDongGoiY(BangGoiY &bang, const string &giaTri,
+                         const string &cot1, const string &cot2, const string &cot3)
+{
+    // Vi du trang 1 co 5 cho thi bo qua 5 ket qua dau.
+    if (bang.boQua > 0)
+    {
+        bang.boQua--;
+        return;
+    }
+    // Chi khi gap them mot dong khop moi biet chac con trang sau.
+    if (bang.soDong >= bang.sucChua)
+    {
+        bang.conTrangSau = true;
+        return;
+    }
+    bang.dong[bang.soDong] = {giaTri, cot1, cot2, cot3};
+    bang.soDong++;
+}
+
+// LNR de doc gia xuat hien theo ma the tang dan.
+static void GoiYDocGia(const NutDocGia *root, const string &tuKhoa, BangGoiY &bang)
+{
+    if (root == nullptr || bang.conTrangSau) return;
+    GoiYDocGia(root->left, tuKhoa, bang);
+    if (bang.conTrangSau) return;
+
+    const DocGia &dg = root->thongTin;
+    string ma = SoThanhChuoi(dg.maThe);
+    string ten = dg.ho + " " + dg.ten;
+    if (ChuaChuoi(ma, tuKhoa) || ChuaChuoi(ten, tuKhoa))
+    {
+        string trangThai = "Đang hoạt động";
+        if (dg.trangThaiThe != THE_HOAT_DONG) trangThai = "Đã khóa";
+        ThemDongGoiY(bang, ma, ma, ten, trangThai);
+    }
+    GoiYDocGia(root->right, tuKhoa, bang);
+}
+
+// Chi can duyet danh sach lien ket khi tim mot cuon hoac mot vi tri.
+static void GoiYCuonSach(const DauSach &sach, const string &tuKhoa, BangGoiY &bang)
+{
+    bool khopTen = false;
+    if (bang.loai == TIM_CUON)
+        khopTen = ChuaChuoi(sach.tenSach, tuKhoa);
+
+    const CuonSach *p = sach.dms;
+    while (p != nullptr && !bang.conTrangSau)
+    {
+        if (bang.loai == VI_TRI)
+        {
+            if (ChuaChuoi(p->viTri, tuKhoa))
+                ThemDongGoiY(bang, p->viTri, p->viTri, sach.tenSach, p->maSach);
+        }
+        else if (bang.loai == TRA_MA_SACH)
+        {
+            // Tra cuu duoc moi trang thai, ke ca sach da thanh ly.
+            if (ChuaChuoi(p->maSach, tuKhoa))
+                ThemDongGoiY(bang, p->maSach, p->maSach, sach.tenSach, TenTrangThaiSach(p->trangThai));
+        }
+        else if (p->trangThai == SACH_CHO_MUON)
+        {
+            if (khopTen || ChuaChuoi(p->maSach, tuKhoa))
+                ThemDongGoiY(bang, p->maSach, p->maSach, sach.tenSach, p->viTri);
+        }
+        p = p->next;
+    }
+}
+
+// Moi o chi tim tren truong can dung. Vi du go tac gia thi bo qua ten sach.
+static void GoiYSach(const DanhSachDauSach &ds, const string &tuKhoa, BangGoiY &bang)
+{
+    string isbn;
+    if (bang.loai == TIM_ISBN || bang.loai == ISBN_MOI)
+        isbn = ChuanHoaISBN(tuKhoa);
+
+    for (int i = 0; i < ds.soLuong && !bang.conTrangSau; i++)
+    {
+        const DauSach &sach = *ds.ds[i];
+        switch (bang.loai)
+        {
+        case TIM_CUON:
+        case TRA_MA_SACH:
+        case VI_TRI:
+            GoiYCuonSach(sach, tuKhoa, bang);
+            break;
+        case THE_LOAI:
+            if (ChuaChuoi(sach.theLoai, tuKhoa))
+                ThemDongGoiY(bang, sach.theLoai, sach.theLoai, sach.tenSach, sach.tacGia);
+            break;
+        case TAC_GIA:
+            if (ChuaChuoi(sach.tacGia, tuKhoa))
+                ThemDongGoiY(bang, sach.tacGia, sach.tacGia, sach.tenSach, sach.theLoai);
+            break;
+        case TIM_TEN:
+        case TEN_MOI:
+            if (ChuaChuoi(sach.tenSach, tuKhoa))
+                ThemDongGoiY(bang, sach.tenSach, sach.ISBN, sach.tenSach, sach.theLoai);
+            break;
+        case TIM_ISBN:
+        case ISBN_MOI:
+            // ISBN moi chi doi chieu ma. Khi tim sach cu co the go ca ten.
+            if (ChuaChuoi(sach.ISBN, isbn) ||
+                (bang.loai == TIM_ISBN && ChuaChuoi(sach.tenSach, tuKhoa)))
+                ThemDongGoiY(bang, sach.ISBN, sach.ISBN, sach.tenSach, sach.theLoai);
+            break;
+        default:
+            return;
+        }
+    }
+}
+
+static void VeDongGoiY(int y, const DongGoiY &dong)
+{
+    InCot(4, y, dong.cot1, 23);
+    InCot(27, y, dong.cot2, 41);
+    InCot(68, y, dong.cot3, 24);
+}
+
+static void VeDauBang(const BangGoiY &bang, int y)
+{
+    LoaiGoiY loai = bang.loai;
+    DongGoiY tieuDe = {"", "ISBN", "Tên sách", "Thể loại"};
+    if (loai == TIM_THE) tieuDe = {"", "Mã thẻ", "Họ tên", "Trạng thái thẻ"};
+    if (loai == TRA_MA_SACH) tieuDe = {"", "Mã cuốn", "Tên sách", "Trạng thái"};
+    if (loai == TIM_CUON) tieuDe = {"", "Mã cuốn trên kệ", "Tên sách", "Vị trí"};
+    if (loai == VI_TRI) tieuDe = {"", "Vị trí", "Tên sách", "Mã cuốn"};
+    if (loai == TAC_GIA) tieuDe = {"", "Tác giả", "Tên sách", "Thể loại"};
+    if (loai == THE_LOAI) tieuDe = {"", "Thể loại", "Tên sách", "Tác giả"};
+    if (loai == PHAI) tieuDe = {"", "Phái", "", ""};
+
+    SetColor(MAU_TRANG, MAU_DEN);
+    XoaVung(2, y, 92, DONG_THONG_BAO - y);
+    SetColor(MAU_NGOC_SANG, MAU_DEN);
+    string nhac = "↑↓ chọn   Tab điền   Enter xác nhận   Esc quay lại";
+    if (loai == TIM_ISBN || loai == TIM_CUON || loai == TIM_THE)
+        nhac = "Gõ mã hoặc tên    ↑↓ chọn    Tab điền mã    Enter xác nhận";
+    if (loai == ISBN_MOI) nhac = "ISBN đã có để đối chiếu   •   Nhập 13 số mới, rồi nhấn Enter";
+    if (bang.trang > 0 || bang.conTrangSau)
+        nhac += "    ←→ trang " + SoThanhChuoi(bang.trang + 1);
+    InCot(4, y, nhac, 88);
+    SetColor(MAU_XAM, MAU_DEN);
+    VeDongGoiY(y + 1, tieuDe);
+}
+
+static void VeBangGoiY(const BangGoiY &bang, int y)
+{
+    VeDauBang(bang, y);
+    if (bang.soDong == 0)
+    {
+        LoaiGoiY loai = bang.loai;
+        string loi = "Không có kết quả. Dùng Backspace để sửa từ khóa.";
+        if (loai == TIM_CUON) loi = "Không có cuốn trên kệ phù hợp. Thử mã hoặc tên khác.";
+        if (loai == ISBN_MOI || loai == TEN_MOI || loai == TAC_GIA || loai == THE_LOAI || loai == VI_TRI)
+            loi = "Chưa có gợi ý phù hợp. Bạn vẫn có thể nhập giá trị mới.";
+        InTai(4, y + 2, loi);
+    }
+    for (int i = 0; i < bang.soDong; i++)
+    {
+        if (i == bang.chon) SetColor(MAU_DEN, MAU_NGOC_SANG);
+        else if (i % 2 == 0) SetColor(MAU_TRANG_SANG, MAU_NEN_O);
+        else SetColor(MAU_TRANG, MAU_DEN);
+        VeDongGoiY(y + 2 + i, bang.dong[i]);
+    }
+    SetColor(MAU_TRANG, MAU_DEN);
+}
+
+// Chi loc lai khi doi tu khoa hoac chuyen trang.
+static void LocGoiY(BangGoiY &bang, const string &tam,
+                    const DanhSachDauSach *ds, const NutDocGia *root)
+{
+    bang.soDong = 0;
+    bang.chon = -1;
+    bang.boQua = bang.trang * bang.sucChua;
+    bang.conTrangSau = false;
+    string tuKhoa = ChuanHoaChuoiSach(tam);
+    if (bang.loai == TIM_THE)
+        GoiYDocGia(root, tuKhoa, bang);
+    else if (bang.loai == PHAI)
+    {
+        if (ChuaChuoi("Nam", tuKhoa)) ThemDongGoiY(bang, "Nam", "Nam", "", "");
+        if (ChuaChuoi("Nu", tuKhoa)) ThemDongGoiY(bang, "Nu", "Nu", "", "");
+    }
+    else if (ds != nullptr)
+        GoiYSach(*ds, tuKhoa, bang);
+}
+
+static int DongBatDauBang(LoaiGoiY loai, int y)
+{
+    // Tranh che cac o khac tren phieu nhap.
+    if (loai == ISBN_MOI || loai == TEN_MOI || loai == TAC_GIA || loai == THE_LOAI)
+        return 17;
+    if (loai == TIM_CUON && y == 18) return 19;
+    if (loai == VI_TRI) return y + 2;
+    return y + 3;
+}
+
+// Hai kieu nhap deu sua tren chuoi tam. Esc giu nguyen gia tri ban dau.
+static int DocPhimTrongO(ONhap o, const string &tam)
+{
+    SetColor(MAU_DEN, MAU_NGOC_SANG);
+    InCot(o.x, o.y, tam, o.doDai + 1);
+    int viTri = DoDaiChuoi(tam);
+    if (viTri > o.doDai) viTri = o.doDai;
+    gotoxy(RONG_MENU + o.x + viTri, o.y);
+    HienConTro(true);
+    int phim = DocPhim();
+    HienConTro(false);
+    SetColor(MAU_TRANG, MAU_DEN);
+    return phim;
+}
+
+// Tra ve true khi chuoi thay doi de biet luc nao can loc lai.
+static bool SuaNoiDung(string &tam, int phim, int doDai, bool chiNhapSo)
+{
+    int n = DoDaiChuoi(tam);
+    if (phim == PHIM_XOA)
+    {
+        if (n == 0) return false;
+        string conLai = "";
+        for (int i = 0; i < n - 1; ++i)
+            conLai += tam[i];
+        tam = conLai;
+        return true;
+    }
+
+    if (phim < 32 || phim > 126) return false;
+    if (n >= doDai) return false;
+    if (chiNhapSo && (phim < '0' || phim > '9')) return false;
+
+    tam += (char)phim;
+    return true;
+}
+
+static void VeGiaTri(ONhap o, const string &s)
+{
+    SetColor(MAU_TRANG_SANG, MAU_NEN_O);
+    InCot(o.x, o.y, s, o.doDai + 1);
+    SetColor(MAU_TRANG, MAU_DEN);
+}
+
 bool NhapChuoi(int x, int y, int doDai, bool chiNhapSo, string &s)
 {
+    ONhap o = {x, y, doDai};
     string tam = s;
     while (true)
     {
-        // ve lai o nhap voi nen sang de biet dang nhap o dau
-        SetColor(MAU_DEN, MAU_NGOC_SANG);
-        InCot(x, y, tam, doDai + 1);
-        gotoxy(RONG_MENU + x + (int)tam.size(), y);
-        HienConTro(true);
-
-        int phim = DocPhim();
-        HienConTro(false);
+        int phim = DocPhimTrongO(o, tam);
         if (phim == PHIM_ENTER || phim == PHIM_ESC)
         {
-            if (phim == PHIM_ENTER)
-                s = tam;
-            // tra o nhap ve mau thuong
-            SetColor(MAU_TRANG_SANG, MAU_NEN_O);
-            InCot(x, y, s, doDai + 1);
-            SetColor(MAU_TRANG, MAU_DEN);
+            if (phim == PHIM_ENTER) s = tam;
+            VeGiaTri(o, s);
             return phim == PHIM_ENTER;
         }
-        if (phim == PHIM_XOA)
-        {
-            if (tam.size() > 0)
-                tam.erase(tam.size() - 1, 1);
-        }
-        else if (phim >= 32 && phim <= 126 && (int)tam.size() < doDai)
-        {
-            if (!chiNhapSo || (phim >= '0' && phim <= '9'))
-                tam += (char)phim;
-        }
+        SuaNoiDung(tam, phim, doDai, chiNhapSo);
     }
+}
+
+// Ham tra ve true neu can loc lai. Len/xuong chi doi dong sang.
+static bool XuLyPhimGoiY(BangGoiY &bang, int phim, string &tam, int doDai)
+{
+    bool choChon = bang.soDong > 0 && bang.loai != ISBN_MOI;
+    switch (phim)
+    {
+    case PHIM_LEN:
+    case PHIM_XUONG:
+        if (!choChon) return false;
+        if (bang.chon < 0)
+            bang.chon = 0;
+        else
+            bang.chon = DoiMucChon(bang.chon, phim, bang.soDong);
+        return false;
+
+    case PHIM_TRAI:
+        if (bang.trang == 0) return false;
+        bang.trang--;
+        return true;
+
+    case PHIM_PHAI:
+        if (!bang.conTrangSau) return false;
+        bang.trang++;
+        return true;
+
+    case PHIM_TAB:
+        // Khi chua chon dong, Tab dien dong dau tien de nguoi dung xem lai.
+        if (!choChon) return false;
+        if (bang.chon < 0) bang.chon = 0;
+        tam = bang.dong[bang.chon].giaTri;
+        break;
+
+    default:
+        if (!SuaNoiDung(tam, phim, doDai, false)) return false;
+    }
+
+    // Sau khi go, xoa hay dien bang Tab, xem tu trang dau.
+    bang.trang = 0;
+    return true;
+}
+
+// Enter tren dong da chon lay gia tri cua dong do. Neu chua chon, kiem tra chuoi tu go.
+static bool XacNhanGoiY(const BangGoiY &bang, string &tam, const DanhSachDauSach *ds)
+{
+    if (bang.chon >= 0)
+        tam = bang.dong[bang.chon].giaTri;
+
+    LoaiGoiY loai = bang.loai;
+    bool dangTim = loai == TIM_TEN || loai == TRA_MA_SACH || loai == TIM_THE || loai == TIM_CUON || loai == TIM_ISBN;
+    if (dangTim && LaChuoiRong(tam))
+    {
+        ThongBao("Gõ từ khóa hoặc dùng phím xuống để chọn dòng.", true);
+        return false;
+    }
+
+    // Ten sach co the khop nhieu cuon. Khong tu lay ma cua dong dau tien.
+    if (bang.chon >= 0 || bang.soDong == 0 || ds == nullptr) return true;
+    bool coMa = true;
+    if (loai == TIM_ISBN)
+        coMa = TimDauSachTheoISBN(*ds, ChuanHoaISBN(tam)) != nullptr;
+    else if (loai == TIM_CUON)
+    {
+        DauSach *dau = nullptr;
+        coMa = TimCuonSachToanCuc(*ds, ChuanHoaChuoiSach(tam), dau) != nullptr;
+    }
+
+    if (coMa) return true;
+    ThongBao("Chọn sách bằng phím xuống rồi nhấn Enter để lấy mã.", true);
+    return false;
+}
+
+// Bat dau doc tu day. Vi du tim ten sach dung loai TIM_TEN va danh sach ds.
+bool NhapCoGoiY(ONhap o, string &giaTri, LoaiGoiY loai,
+                const DanhSachDauSach *ds, const NutDocGia *root)
+{
+    string tam = giaTri;
+    int dongBang = DongBatDauBang(loai, o.y);
+    BangGoiY bang;
+    bang.loai = loai;
+    bang.sucChua = DONG_THONG_BAO - dongBang - 2; // tru dong huong dan va tieu de
+    if (bang.sucChua > SO_DONG_TRANG) bang.sucChua = SO_DONG_TRANG;
+
+    int phim;
+    bool canLoc = true;
+    while (true)
+    {
+        if (canLoc) LocGoiY(bang, tam, ds, root);
+        VeBangGoiY(bang, dongBang);
+        phim = DocPhimTrongO(o, tam);
+        if (phim == PHIM_ESC) break;
+        if (phim == PHIM_ENTER)
+        {
+            canLoc = false;
+            if (!XacNhanGoiY(bang, tam, ds)) continue;
+            giaTri = tam;
+            break;
+        }
+        canLoc = XuLyPhimGoiY(bang, phim, tam, o.doDai);
+    }
+
+    XoaVung(2, dongBang, 92, DONG_THONG_BAO - dongBang);
+    VeGiaTri(o, giaTri);
+    return phim == PHIM_ENTER;
 }
 
 // Nhap so nguyen khong am. Bat nhap lai cho toi khi co so hoac nhan Esc.
@@ -386,6 +754,7 @@ bool NhapSo(int x, int y, int doDai, int &so)
 // Nhap ngay dang dd/mm/yyyy, hien san gia tri dang co trong bien ngay.
 bool NhapNgay(int x, int y, NgayThang &ngay)
 {
+    InCot(45, y, "Ví dụ 05/09/2026   Backspace để sửa", 46);
     string tam = ChuoiNgay(ngay);
     while (true)
     {

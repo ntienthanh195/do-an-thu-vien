@@ -145,6 +145,7 @@ struct ThuVien
 
 
 // Khai bao cac ham da co noi dung trong MaNguonUpdate.
+int DoDaiChuoi(const string &s);
 bool LaChuoiRong(const string& s);
 bool LaNamHopLe(int nam);
 // [THANH]
@@ -180,6 +181,10 @@ void HuyDanhSachMuonTra(NutDocGia &docgia);
 bool NamNhuan(int nam);
 int SoNgayTrongThang(int thang, int nam);
 bool NgayHopLe(const NgayThang &ngay);
+bool NgayTruoc(const NgayThang &a, const NgayThang &b);
+bool NgayGiaoDichHopLe(const NgayThang &ngay);
+bool DungGioiHanMuon(const DocGia &docGia, const MuonTra *luotMoi = nullptr, string *loi = nullptr);
+void SapXepLichSu(const MuonTra *ds[], const MuonTra *tam[], int dau, int cuoi, bool gomTheoCuon);
 long long Doirangay(NgayThang sngay);
 long long KhoangCachNgay(NgayThang ngayt1, NgayThang ngayt2);
 
@@ -192,7 +197,7 @@ void XoaDocGia(CayDocGia &caydocgia, int mathe);
 // [THANH] Thành phụ trách: mượn trả và lưu đọc dữ liệu độc giả.
 bool DanhDauMatSach(NutDocGia &docgia, const string &masach);
 bool MuonSach(CayDocGia &cay, int mathe, DauSach &dauSach,
-              CuonSach &cuon, const NgayThang &ngayMuon);
+              CuonSach &cuon, const NgayThang &ngayMuon, string *loi = nullptr);
 bool TraSach(CayDocGia &cay, int mathe, CuonSach &cuon, const NgayThang &ngayTra);
 bool DocMotLuotMuon(ifstream &file, MuonTra &luotMuon);
 bool DocMotDocGia(ifstream &file, CayDocGia &cay);
@@ -215,6 +220,7 @@ int DemDocGia(const CayDocGia &tree);
 int LayDanhSachDocGia(const CayDocGia &tree, const NutDocGia **out, int capacity);
 
 // Ten file du lieu
+const char FILE_MAU[] = "DuLieu/DuLieuMau.txt";
 const char FILE_DU_LIEU[] = "DuLieu/ThuVien.txt";
 // Ban sao du lieu, ghi lai moi lan mo chuong trinh va doc file thanh cong
 const char FILE_SAO_LUU[] = "DuLieu/ThuVien_BanTruoc.txt";
@@ -224,6 +230,7 @@ const char FILE_SAO_LUU[] = "DuLieu/ThuVien_BanTruoc.txt";
 // Phim thuong: _getch() tra ve ma ASCII.
 // Phim mui ten: _getch() tra ve 0 hoac 224 roi moi tra ve ma phim,
 // ham DocPhim cong them 256 de khong trung voi ky tu thuong.
+const int PHIM_TAB   = 9;
 const int PHIM_ENTER = 13;
 const int PHIM_ESC   = 27;
 const int PHIM_XOA   = 8;
@@ -275,7 +282,19 @@ void VeMenuTrai(int mucChon, bool dangDieuKhien);
 void VeManHinh(int mucMenu, const string &tieuDe, const string &huongDan);
 void ThongBao(const string &s, bool laLoi);
 bool XacNhan(const string &cauHoi);
-int ChonMenu(int x, int y, int rong, const string muc[], int soMuc);
+int DoiMucChon(int chon, int phim, int soMuc);
+int ChonMenu(int x, int y, int rong, const string muc[], int soMuc, int chon = 0);
+// [AI] Moi o nhap chon mot nguon goi y. Khong thay doi du lieu goc.
+enum LoaiGoiY { TIM_TEN, TIM_THE, TIM_ISBN, TIM_CUON, TRA_MA_SACH, ISBN_MOI, TEN_MOI,
+                TAC_GIA, THE_LOAI, VI_TRI, PHAI };
+// Vi du {14, 5, 60} la o bat dau o cot 14, dong 5, cho go toi da 60 ky tu.
+struct ONhap
+{
+    int x, y, doDai;
+};
+
+bool NhapCoGoiY(ONhap o, string &giaTri, LoaiGoiY loai,
+                const DanhSachDauSach *ds = nullptr, const NutDocGia *root = nullptr);
 bool NhapChuoi(int x, int y, int doDai, bool chiNhapSo, string &s);
 bool NhapSo(int x, int y, int doDai, int &so);
 bool NhapNgay(int x, int y, NgayThang &ngay);
@@ -320,7 +339,8 @@ void ManHinhTraSach(DanhSachDauSach &ds, CayDocGia &cay);
 void ManHinhSachDangMuon(DanhSachDauSach &ds, CayDocGia &cay);
 void ManHinhDocGiaQuaHan(const DanhSachDauSach &ds, CayDocGia &cay);
 void ManHinhTop10Sach(const DanhSachDauSach &ds, CayDocGia &cay);
+bool MoDuLieuBanDau(DanhSachDauSach &ds, CayDocGia &cay, string &loi);
 bool DocFile(DanhSachDauSach &ds, CayDocGia &cay, const char tenFile[]);
 bool LuuFile(const DanhSachDauSach &ds, CayDocGia cay, const char tenFile[]);
-void LuuSauThayDoi(const DanhSachDauSach &ds, CayDocGia cay);
+bool LuuSauThayDoi(const DanhSachDauSach &ds, CayDocGia cay);
 void MenuChinh(DanhSachDauSach &ds, CayDocGia &cay);

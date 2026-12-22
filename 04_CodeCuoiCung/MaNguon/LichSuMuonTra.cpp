@@ -57,20 +57,24 @@ MuonTra* TimMuonDangMuonTheoMa(NutDocGia &q,string maSach)
 }
 
 // [THANH] Phan code Thanh cung cap/phu trach.
-// Giu moc >= 7 nhu ban gui; can doi chieu quy uoc han muon khi ghep.
+// [AI ho tro] Xet tai ngay giao dich, ke ca sach da tra sau ngay do.
+// Cung ngay thi tinh tra truoc, muon sau.
+static bool ConGiuVaoNgay(const MuonTra &luot, const NgayThang &ngay)
+{
+    if (NgayTruoc(ngay, luot.ngayMuon)) return false;
+    return luot.trangThai == MUON_DANG_MUON || NgayTruoc(ngay, luot.ngayTra);
+}
+
 bool CoSachQuaHan7Ngay(const NutDocGia &docgia, NgayThang ngayktra)
 {
-	MuonTra* q = docgia.thongTin.dsMuonTra;
-	while(q!=nullptr)
-	{
-		if(q->trangThai == 0 )
-		{
-			long long k=KhoangCachNgay(q->ngayMuon,ngayktra);
-			if(k>=7) return true;
-		}
-		q=q->next;
-	}
-	return false;
+    const MuonTra *q = docgia.thongTin.dsMuonTra;
+    while (q != nullptr)
+    {
+        if (ConGiuVaoNgay(*q, ngayktra) && SoNgayQuaHan(q->ngayMuon, ngayktra) > 0)
+            return true;
+        q = q->next;
+    }
+    return false;
 }
 
 // [THANH] Phan code Thanh cung cap/phu trach.
@@ -86,8 +90,8 @@ bool CapNhatLuotTra(const NutDocGia &docgia,string masach, NgayThang ngaytrasach
 	{
 		return false;
 	}
-	if (KhoangCachNgay(q->ngayMuon, ngaytrasach) < 0)
-    return false;
+    if (!NgayGiaoDichHopLe(ngaytrasach) || NgayTruoc(ngaytrasach, q->ngayMuon))
+        return false;
 	q->ngayTra=ngaytrasach;
 	q->trangThai=1;
 	return true;
@@ -138,4 +142,101 @@ int SoNgayQuaHan(NgayThang ngayMuon, NgayThang ngayXet)
     if (k < HAN_MUON)
         return 0;
     return (int)(k - HAN_MUON + 1);
+}
+
+// [AI ho tro] Dung chung phep sap xep cho hai phep kiem tra lich su.
+// Khi doc kho sach thi gom theo ma cuon. Khi xet mot doc gia thi chi can ngay.
+static bool DungTruoc(const MuonTra &a, const MuonTra &b, bool gomTheoCuon)
+{
+    if (gomTheoCuon && a.maSach != b.maSach)
+        return a.maSach < b.maSach;
+    if (NgayTruoc(a.ngayMuon, b.ngayMuon)) return true;
+    if (NgayTruoc(b.ngayMuon, a.ngayMuon)) return false;
+
+    // Cung ngay muon, xet luot ket thuc ngay hom do truoc luot giu qua dem.
+    bool aXongTrongNgay = a.trangThai != MUON_DANG_MUON && !NgayTruoc(a.ngayMuon, a.ngayTra);
+    bool bXongTrongNgay = b.trangThai != MUON_DANG_MUON && !NgayTruoc(b.ngayMuon, b.ngayTra);
+    if (aXongTrongNgay != bXongTrongNgay) return aXongTrongNgay;
+
+    // Cung cuon: tra xong moi co the muon lai roi bao mat.
+    if (gomTheoCuon && a.trangThai != b.trangThai)
+        return a.trangThai == MUON_DA_TRA;
+
+    return false;
+}
+
+// Merge sort tren doan [dau, cuoi). Chi doi vi tri cac con tro trong mang tam.
+void SapXepLichSu(const MuonTra *ds[], const MuonTra *tam[], int dau, int cuoi, bool gomTheoCuon)
+{
+    if (cuoi - dau < 2) return;
+    int giua = dau + (cuoi - dau) / 2;
+    SapXepLichSu(ds, tam, dau, giua, gomTheoCuon);
+    SapXepLichSu(ds, tam, giua, cuoi, gomTheoCuon);
+
+    int i = dau, j = giua;
+    for (int k = dau; k < cuoi; k++)
+    {
+        if (j == cuoi || (i < giua && DungTruoc(*ds[i], *ds[j], gomTheoCuon)))
+            tam[k] = ds[i++];
+        else
+            tam[k] = ds[j++];
+    }
+    for (int k = dau; k < cuoi; k++) ds[k] = tam[k];
+}
+
+// Kiem tra tung ngay co phat sinh muon vi chi luc do so sach moi tang.
+static bool KiemTraTungNgayMuon(const MuonTra *ds[], int n, string *loi)
+{
+    const MuonTra *dangGiu[MAX_SACH_MUON];
+    int soCuon = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        // Duoc tra truoc va muon lai ngay trong cung ngay.
+        int conLai = 0;
+        for (int j = 0; j < soCuon; ++j)
+        {
+            const MuonTra *cu = dangGiu[j];
+            if (!ConGiuVaoNgay(*cu, ds[i]->ngayMuon)) continue;
+
+            // Luot chen lui ngay cung co the khien mot luot sau do vi pham.
+            if (SoNgayQuaHan(cu->ngayMuon, ds[i]->ngayMuon) > 0)
+            {
+                if (loi != nullptr)
+                    *loi = "Độc giả còn sách quá hạn vào ngày " + ChuoiNgay(ds[i]->ngayMuon) + ".";
+                return false;
+            }
+            dangGiu[conLai++] = cu;
+        }
+        soCuon = conLai;
+        if (soCuon >= MAX_SACH_MUON)
+        {
+            if (loi != nullptr) *loi = "Ngày mượn này khiến độc giả giữ quá 3 cuốn cùng lúc.";
+            return false;
+        }
+        dangGiu[soCuon++] = ds[i];
+    }
+    return true;
+}
+
+// Doc file thi chi xet lich su. Khi cho muon, thu them luot moi truoc khi ghi that.
+bool DungGioiHanMuon(const DocGia &docGia, const MuonTra *luotMoi, string *loi)
+{
+    int n = 0;
+    for (const MuonTra *p = docGia.dsMuonTra; p != nullptr; p = p->next)
+        ++n;
+    if (luotMoi != nullptr) ++n;
+    if (n < 2) return true; // Chi hai luot cung da co the vi pham han muon.
+
+    const MuonTra **ds = new const MuonTra*[n];
+    const MuonTra **tam = new const MuonTra*[n];
+    int i = 0;
+    for (const MuonTra *p = docGia.dsMuonTra; p != nullptr; p = p->next)
+        ds[i++] = p;
+    if (luotMoi != nullptr) ds[i] = luotMoi;
+
+    SapXepLichSu(ds, tam, 0, n, false);
+    bool hopLe = KiemTraTungNgayMuon(ds, n, loi);
+    delete[] tam;
+    delete[] ds;
+    return hopLe;
 }

@@ -5,7 +5,6 @@ set "CXX=g++"
 where clang++ >nul 2>nul && set "CXX=clang++"
 %CXX% -std=c++11 -Wall -static MaNguon\*.cpp -o ThuVien.exe
 if errorlevel 1 goto fail
-if not exist DuLieu\ThuVien.txt copy DuLieu\DuLieuMau.txt DuLieu\ThuVien.txt >nul
 ThuVien.exe
 if errorlevel 1 goto fail
 exit /b 0

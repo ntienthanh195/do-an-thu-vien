@@ -3,13 +3,14 @@
 
 // [THAI] Chuyen tu be7fa70, chuc nang e.
 bool ChuaChuoi(const string &s, const string &part){
-    if(part.size() == 0) return true;
-    if(s.size() < part.size()) return false;
-    // Dau bang xay ra khi vi tri cuoi cung cua s dung voi part
-    // ( vi du : s = "abc", part = "c" thi i = 2 = s.size() - part.size())
-    for(size_t i = 0; i <= s.size() - part.size(); ++i){
+    int n = DoDaiChuoi(s);
+    int m = DoDaiChuoi(part);
+    if (m == 0) return true;
+    if (m > n) return false;
+    // Vi tri cuoi cung co the bat dau tu khoa la n - m.
+    for (int i = 0; i <= n - m; ++i){
         bool check = true;
-        for(size_t j = 0; j < part.size(); ++j){
+        for (int j = 0; j < m; ++j){
             char x = s[i+j], y = part[j];
             if (x >= 'A' && x <= 'Z') x = (char)(x + 32);
             if (y >= 'A' && y <= 'Z') y = (char)(y + 32);

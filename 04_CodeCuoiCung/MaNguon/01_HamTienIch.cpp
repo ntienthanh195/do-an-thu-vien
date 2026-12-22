@@ -1,6 +1,17 @@
 #include <ctime>
 #include "00_KhaiBaoChung.h"
-#include <cctype>
+
+// Dem tung byte, ke ca khi du lieu co ky tu 0 o giua.
+int DoDaiChuoi(const string &s)
+{
+    int dem = 0;
+    for (char c : s)
+    {
+        (void)c;
+        ++dem;
+    }
+    return dem;
+}
 
 // [THAI] Chuyen tu be7fa70, chuc nang c/e.
 bool KhoangTrang(unsigned char c){
@@ -56,25 +67,20 @@ bool HopLeTrangThaiThe(int trangThai){
 // [THAI] Chuyen tu be7fa70, chuc nang c/e.
 string ChuanHoaChuoiSach(const string &s){
     string kq = "";
-    bool gap = false; // gap ky tu khac khoang trang
-    for(const char c : s){
-        if(!KhoangTrang(c)){
-            if(gap == false){
-                gap = true;
-            }
+    bool canCach = false;
+    for (char c : s)
+    {
+        if (KhoangTrang(c))
+        {
+            if (kq != "") canCach = true;
+        }
+        else
+        {
+            // Chi chen khoang trang khi da gap tu tiep theo.
+            if (canCach) kq += ' ';
             kq += c;
-
+            canCach = false;
         }
-        else{
-            if(gap == true){
-                gap = false;
-                kq += ' ';
-            }
-        }
-    }
-    // truong hop dac biet : "hello world "
-    if(kq.size() != 0 && kq[kq.size()-1] == ' '){
-        kq.pop_back();
     }
     return kq;
 }
@@ -83,17 +89,18 @@ int SoSanhChuoi(const string &a, const string &b){
     // a < b : -1, a > b : 1; a = b : 0
     string x = ChuanHoaChuoiSach(a);
     string y = ChuanHoaChuoiSach(b);
-    if (x.empty() && y.empty()) return 0;
-    if (x.empty()) return -1;
-    if (y.empty()) return 1;
-    for (int i = 0; i < (int)x.size() && i < (int)y.size(); ++i){
+    int nx = DoDaiChuoi(x);
+    int ny = DoDaiChuoi(y);
+    for (int i = 0; i < nx && i < ny; ++i){
         char x1 = x[i], y1 = y[i];
         if (x1 >= 'A' && x1 <= 'Z') x1 = (char)(x1 + 32);
         if (y1 >= 'A' && y1 <= 'Z') y1 = (char)(y1 + 32);
         if (x1 < y1) return -1;
         if (x1 > y1) return 1;
     }
-    return x.size() < y.size() ? -1 : (x.size() > y.size() ? 1 : 0);
+    if (nx < ny) return -1;
+    if (nx > ny) return 1;
+    return 0;
 }
 
 bool HopLeVanBan(const string &s)
@@ -174,6 +181,19 @@ bool NgayHopLe(const NgayThang &ngay)
            ngay.ngay <= soNgay;
 }
 
+// So sanh truc tiep de khong phai duyet lai tung nam trong lich su.
+bool NgayTruoc(const NgayThang &a, const NgayThang &b)
+{
+    if (a.nam != b.nam) return a.nam < b.nam;
+    if (a.thang != b.thang) return a.thang < b.thang;
+    return a.ngay < b.ngay;
+}
+
+bool NgayGiaoDichHopLe(const NgayThang &ngay)
+{
+    return NgayHopLe(ngay) && !NgayTruoc(HomNay(), ngay);
+}
+
 // [THANH] Phan code Thanh cung cap/phu trach.
 long long Doirangay(NgayThang sngay)
 {
@@ -210,7 +230,8 @@ long long KhoangCachNgay(NgayThang ngayt1, NgayThang ngayt2)
 string ChuanHoaChuoi(string s)
 {
     s = ChuanHoaChuoiSach(s);
-    for (int i = 0; i < (int)s.size(); ++i)
+    int n = DoDaiChuoi(s);
+    for (int i = 0; i < n; ++i)
     {
         if (s[i] >= 'A' && s[i] <= 'Z')
             s[i] = (char)(s[i] + 32);
@@ -223,7 +244,8 @@ string ChuanHoaChuoi(string s)
 string ChuanHoaTen(const string &s)
 {
     string kq = ChuanHoaChuoi(s);
-    for (int i = 0; i < (int)kq.size(); ++i)
+    int n = DoDaiChuoi(kq);
+    for (int i = 0; i < n; ++i)
     {
         if ((i == 0 || kq[i - 1] == ' ') && kq[i] >= 'a' && kq[i] <= 'z')
             kq[i] = (char)(kq[i] - 32);
@@ -248,10 +270,11 @@ string SoThanhChuoi(int so)
 // Doi chuoi chu so thanh so nguyen. Tra ve false neu chuoi rong, qua dai hoac co ky tu khac so.
 bool ChuoiThanhSo(const string &s, int &so)
 {
-    if (s.size() == 0 || s.size() > 9)
+    int n = DoDaiChuoi(s);
+    if (n == 0 || n > 9)
         return false;
     so = 0;
-    for (int i = 0; i < (int)s.size(); ++i)
+    for (int i = 0; i < n; ++i)
     {
         if (s[i] < '0' || s[i] > '9')
             return false;
@@ -266,7 +289,8 @@ int TachTruong(const string &dong, char ngan, string truong[], int toiDa)
 {
     int dem = 0;
     string tam = "";
-    for (int i = 0; i < (int)dong.size(); ++i)
+    int n = DoDaiChuoi(dong);
+    for (int i = 0; i < n; ++i)
     {
         if (dong[i] == '\r')
             continue; // file Windows co the con '\r' o cuoi dong

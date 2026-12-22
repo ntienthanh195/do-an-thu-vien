@@ -12,7 +12,7 @@
 // [THAI] Vi tri co dang Khu-Ke-Tang, vi du A-01-01.
 bool HopLeViTri(const string &viTri)
 {
-    if (viTri.size() != 7)
+    if (DoDaiChuoi(viTri) != 7)
         return false;
     if (viTri[0] < 'A' || viTri[0] > 'Z')
         return false;
@@ -31,11 +31,11 @@ bool HopLeViTri(const string &viTri)
 string TachISBNTuMaSach(const string &ma)
 {
     string isbn = "";
-    for (int i = 0; i < (int)ma.size(); ++i)
+    for (char c : ma)
     {
-        if (ma[i] == '#')
+        if (c == '#')
             return isbn;
-        isbn += ma[i];
+        isbn += c;
     }
     return "";
 }
@@ -75,11 +75,11 @@ string SinhMaSachTuDong(const DauSach &d)
     {
         string phanSo = "";
         bool quaDauThang = false;
-        for (int i = 0; i < (int)p->maSach.size(); ++i)
+        for (char c : p->maSach)
         {
             if (quaDauThang)
-                phanSo += p->maSach[i];
-            else if (p->maSach[i] == '#')
+                phanSo += c;
+            else if (c == '#')
                 quaDauThang = true;
         }
         ChuoiThanhSo(phanSo, soCuoi);

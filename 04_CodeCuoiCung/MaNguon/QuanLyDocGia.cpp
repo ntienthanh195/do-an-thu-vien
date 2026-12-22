@@ -489,12 +489,20 @@ void InThongTinDocGia(int x, int y, const NutDocGia &docgia)
 // Nhap ma the tai (x, y) cho toi khi tim thay doc gia. Tra ve nullptr neu nhan Esc.
 NutDocGia *NhapMaTheTimDocGia(CayDocGia &caydocgia, int x, int y)
 {
-    InTai(x, y, "Mã thẻ độc giả :");
-    int maThe = 0;
+    InTai(x, y, "Mã hoặc tên");
+    string nhap;
     while (true)
     {
-        if (!NhapSo(x + 18, y, 6, maThe))
+        InTai(x, y + 2, "Nhập mã thẻ hoặc gõ tên không dấu rồi chọn đúng người trong bảng.");
+        if (!NhapCoGoiY({x + 18, y, 48}, nhap, TIM_THE, nullptr, caydocgia.root))
             return nullptr;
+        int maThe = 0;
+        if (!ChuoiThanhSo(nhap, maThe))
+        {
+            ThongBao("Dùng phím lên hoặc xuống để chọn độc giả, rồi nhấn Enter.", true);
+            continue;
+        }
+        XoaVung(x, y + 2, 86, 1);
         NutDocGia *p = tim_cay(caydocgia, maThe);
         if (p != nullptr)
             return p;
@@ -505,6 +513,10 @@ NutDocGia *NhapMaTheTimDocGia(CayDocGia &caydocgia, int x, int y)
 // Nhap ho, ten, phai vao dg. Tra ve false neu nhan Esc.
 static bool NhapHoTenPhai(int y, DocGia &dg)
 {
+    SetColor(MAU_XAM, MAU_DEN);
+    InTai(56, y, "Ví dụ   Nguyen Van");
+    InTai(56, y + 2, "Ví dụ   An");
+    SetColor(MAU_TRANG, MAU_DEN);
     InTai(4, y, "Họ và tên lót  :");
     InTai(4, y + 2, "Tên            :");
     InTai(4, y + 4, "Phái (Nam/Nu)  :");
@@ -512,7 +524,7 @@ static bool NhapHoTenPhai(int y, DocGia &dg)
     {
         if (!NhapChuoi(22, y, 30, false, dg.ho)) return false;
         if (!NhapChuoi(22, y + 2, 15, false, dg.ten)) return false;
-        if (!NhapChuoi(22, y + 4, 3, false, dg.phai)) return false;
+        if (!NhapCoGoiY({22, y + 4, 3}, dg.phai, PHAI)) return false;
 
         dg.ho = ChuanHoaTen(dg.ho);
         dg.ten = ChuanHoaTen(dg.ten);
@@ -541,7 +553,7 @@ static void ManHinhThemDocGia(DanhSachDauSach &ds, CayDocGia &cay)
         dg.maThe = SinhMaTheTiepTheo(cay.maTheDaCap);
         dg.trangThaiThe = THE_HOAT_DONG;
         them_cay(cay, dg);
-        LuuSauThayDoi(ds, cay);
+        if (!LuuSauThayDoi(ds, cay)) return;
         ThongBao("Đã thêm độc giả " + dg.ho + " " + dg.ten + ". Mã thẻ được cấp: " +
                      SoThanhChuoi(dg.maThe), false);
     }
@@ -562,12 +574,16 @@ static void ManHinhHieuChinhDocGia(DanhSachDauSach &ds, CayDocGia &cay)
             continue;
 
         InTai(4, 13, "Trạng thái thẻ :");
-        int chon = ChonMenu(22, 13, 20, mucTrangThai, 2);
+        int chon = ChonMenu(22, 13, 20, mucTrangThai, 2, dg.trangThaiThe);
         if (chon == -1)
             continue;
 
-        HieuChinhDocGia(cay, dg.maThe, dg.ho, dg.ten, dg.phai, chon);
-        LuuSauThayDoi(ds, cay);
+        if (!HieuChinhDocGia(cay, dg.maThe, dg.ho, dg.ten, dg.phai, chon))
+        {
+            ThongBao("Không cập nhật được thông tin thẻ.", true);
+            continue;
+        }
+        if (!LuuSauThayDoi(ds, cay)) return;
         ThongBao("Đã cập nhật thẻ " + SoThanhChuoi(dg.maThe) + ".", false);
     }
 }
@@ -590,7 +606,7 @@ static void ManHinhXoaDocGia(DanhSachDauSach &ds, CayDocGia &cay)
         if (p->thongTin.dsMuonTra == nullptr)
         {
             XoaDocGia(cay, maThe);
-            LuuSauThayDoi(ds, cay);
+            if (!LuuSauThayDoi(ds, cay)) return;
             ThongBao("Đã xóa thẻ " + SoThanhChuoi(maThe) + ".", false);
         }
         else

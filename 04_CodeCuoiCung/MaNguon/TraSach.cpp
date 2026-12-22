@@ -5,7 +5,7 @@ bool TraSach(CayDocGia &cay, int mathe, CuonSach &cuon, const NgayThang &ngayTra
 {
     NutDocGia* p=tim_cay(cay,mathe);
     if (p == nullptr) return false;
-    if (!NgayHopLe(ngayTra)) return false;
+    if (!NgayGiaoDichHopLe(ngayTra)) return false;
     if (cuon.trangThai != SACH_DANG_MUON) return false;
     if(CapNhatLuotTra(*p,cuon.maSach,ngayTra))
     {
@@ -25,12 +25,12 @@ static bool XuLyTra(CayDocGia &cay, DanhSachDauSach &ds, NutDocGia &docgia, cons
         return false;
     }
     NgayThang homNay = HomNay();
-    if (KhoangCachNgay(ngayTra, homNay) < 0)
+    if (NgayTruoc(homNay, ngayTra))
     {
         loi = "Ngày trả không được sau ngày hôm nay (" + ChuoiNgay(homNay) + ").";
         return false;
     }
-    if (KhoangCachNgay(luot->ngayMuon, ngayTra) < 0)
+    if (NgayTruoc(ngayTra, luot->ngayMuon))
     {
         loi = "Ngày trả không được trước ngày mượn (" + ChuoiNgay(luot->ngayMuon) + ").";
         return false;
@@ -116,7 +116,7 @@ void ManHinhTraSach(DanhSachDauSach &ds, CayDocGia &cay)
                     ;
                 else if (XuLyTra(cay, ds, *docgia, maSach, ngayTra, lamMat, loi))
                 {
-                    LuuSauThayDoi(ds, cay);
+                    if (!LuuSauThayDoi(ds, cay)) return;
                     if (lamMat)
                         ThongBao("Đã ghi nhận mất cuốn " + maSach + " và khóa thẻ.", false);
                     else
