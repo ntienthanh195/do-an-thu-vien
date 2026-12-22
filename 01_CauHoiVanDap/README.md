@@ -4,7 +4,7 @@
 
 Bắt đầu ở **[câu 71](#cau-71)** để theo chương trình từ `main`. Nếu đã quen code, chọn thẳng chức năng a–j trong mục lục. Thử trả lời bằng lời của mình trước khi mở phần **Hỏi tiếp và đối chiếu code**.
 
-[Đề gốc](LuuTru/BO_DOI_DAP_THU_VIEN_100_MOI_NGUOI/ThamKhao/NGUYEN_VAN_DE_3_THU_VIEN.txt) · [Mã nguồn nhóm](../04_CodeCuoiCung/MaNguon) · [Mẫu 100](../04_CodeCuoiCung/DuLieu/DuLieuMau.txt) · [Mẫu 1.000](../04_CodeCuoiCung/KiemThu/BoDuLieu/Mau_1000.txt) · [Tra theo file](#tra-file)
+[Đề gốc](../02_DemoAI/LuuTru/DEMO_THU_VIEN_CPP11/NGUYEN_VAN_DE_3_THU_VIEN.txt) · [Mã nguồn nhóm](../04_CodeCuoiCung/MaNguon) · [Mẫu 100](../04_CodeCuoiCung/DuLieu/DuLieuMau.txt) · [Mẫu 1.000](../04_CodeCuoiCung/KiemThu/BoDuLieu/Mau_1000.txt) · [Tra theo file](#tra-file)
 
 **Ôn nhanh trong 20 phút**
 

@@ -1,4 +1,4 @@
-> **Bản GitHub mới nhất tại ngày 11/12/2026 — `f568f9a`.** Phần "Đã kiểm tra" bên dưới ghi kết quả của bản trước các sửa đổi ngày 08 và 10/12. Bản hiện tại còn code dở và cần kiểm lại biên dịch. [Xem tình trạng hiện hành](../README.md). Bộ câu hỏi đã chuyển đến [01_CauHoiVanDap](../../01_CauHoiVanDap/BO_CAU_HOI_VAN_DAP.md).
+> **Bản GitHub mới nhất tại ngày 11/12/2026 — `f568f9a`.** Phần "Đã kiểm tra" bên dưới ghi kết quả của bản trước các sửa đổi ngày 08 và 10/12. Bản hiện tại còn code dở và cần kiểm lại biên dịch. [Xem tình trạng hiện hành](../README.md). Ôn theo [bộ 140 câu của bản code cuối](../../01_CauHoiVanDap/README.md).
 
 # Quản lý thư viện — bản viết lại gọn
 

@@ -63,4 +63,4 @@ Lưu theo định dạng v1 cũ. DuLieuMau.txt có 3 đầu sách, 6 cuốn và 
 
 Kết quả đã kiểm chứng: 679 assertion nghiệp vụ, 30 kiểm tra CLI, 43 assertion giao diện Win32, 33 assertion lớp hỗ trợ, 26 assertion đối số và 29 assertion phiên thật — tổng 840. Thêm harness tiêm lỗi cấp phát sau nạp: bản sửa đạt, bản mutation bị bắt lỗi. Đây là kiểm tra tự động; chưa xác nhận chuột vật lý/IME trên mọi máy. Xem [phạm vi kiểm chứng](KIEM_CHUNG_CPP11.md).
 
-Để chạy ngay, tải [gói demo C++11](../../../../02_DemoAI/LuuTru/DEMO_THU_VIEN_CPP11.zip), giải nén rồi mở ChayDemo.bat. Gói ZIP có sẵn file thực thi; khi clone repo, chạy Build.ps1 trước hoặc để launcher tự build.
+Để chạy ngay, tải [gói demo C++11](../DEMO_THU_VIEN_CPP11.zip), giải nén rồi mở ChayDemo.bat. Gói ZIP có sẵn file thực thi; khi clone repo, chạy Build.ps1 trước hoặc để launcher tự build.

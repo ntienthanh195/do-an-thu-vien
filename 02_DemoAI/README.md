@@ -4,7 +4,7 @@ Bản mới nhất trên GitHub được đưa vào đây là [BAN_VIET_LAI_GON]
 
 - [Mã nguồn demo](BAN_VIET_LAI_GON/MaNguon).
 - [Dữ liệu demo](BAN_VIET_LAI_GON/DuLieu).
-- [Bộ 167 câu vấn đáp đi cùng demo](../01_CauHoiVanDap/BO_CAU_HOI_VAN_DAP.md).
+- [Bộ 140 câu vấn đáp theo code cuối của nhóm](../01_CauHoiVanDap/README.md).
 - [Code nhóm đang làm](../03_CodeNhom/README.md).
 
 Demo dùng `typedef NutDocGia *CayDocGia`; code nhóm hiện dùng struct `CayDocGia` có trường `root`. Khi chuyển một hàm cần đối chiếu kiểu dữ liệu, tham số và các hàm phụ thuộc.
