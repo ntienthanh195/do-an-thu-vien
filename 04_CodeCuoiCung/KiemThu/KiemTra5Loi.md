@@ -1,6 +1,6 @@
 # Kiểm tra năm lỗi trước khi demo
 
-Dùng một bản giải nén riêng, thoát các cửa sổ chương trình khác. Bản chia sẻ dùng bản sao của DuLieuMau.txt làm dữ liệu ban đầu. Trước mỗi ca, khi đã thoát chương trình, khôi phục ThuVien.txt từ DuLieuMau.txt trong bản thử. Không chạy thử trên dữ liệu thật.
+Dùng một bản giải nén riêng, thoát các cửa sổ chương trình khác. Năm ca này dùng [mẫu 3 độc giả](Mau_3.txt). Trước mỗi ca, khi đã thoát chương trình, chép `KiemThu/Mau_3.txt` thành `DuLieu/ThuVien.txt` trong bản thử. Bản chạy lần đầu mặc định dùng mẫu 100 độc giả. Không chạy thử trên dữ liệu thật.
 
 1. **Hiệu chỉnh thẻ** — Chọn sửa thẻ 12, nhấn Enter qua các ô và trạng thái. Thẻ phải vẫn hoạt động. Lặp lại với thẻ 18 bị khóa. Muốn thay trạng thái thì di chuyển bằng mũi tên. Xem ManHinhHieuChinhDocGia và ChonMenu.
 2. **Mượn trùng lịch** — Mở khóa thẻ 18, mượn 9786040000001#2 ngày 21/09/2026. Phải bị từ chối vì An mượn từ 20 đến 24/09. Thử ngày 24/09/2026 phải được phép nếu không ở tương lai. Xem TrungLichMuon. Nhóm quy ước có thể trả rồi mượn lại cùng ngày.

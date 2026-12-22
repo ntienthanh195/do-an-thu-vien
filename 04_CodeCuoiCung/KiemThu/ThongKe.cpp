@@ -209,8 +209,34 @@ static void KiemTraNhomTheLoai()
                            "THE LOAI: Toan hoc\nToan roi rac\n\n");
 }
 
+// [AI ho tro] Kiem tra mau mac dinh ma Dev-C++ dung o lan chay dau.
+static void KiemTraMau100()
+{
+    DanhSachDauSach ds;
+    CayDocGia cay;
+    assert(DocFile(ds, cay, FILE_MAU));
+    assert(ds.soLuong == 100 && DemDocGia(cay) == 100 && cay.maTheDaCap == 105);
+
+    KhoiTaoSoLuotMuon(cay, ds);
+    int soCuon = 0, dangMuon = 0, soLuot = 0;
+    for (int i = 0; i < ds.soLuong; ++i)
+    {
+        soLuot += ds.ds[i]->soLuotMuon;
+        for (const CuonSach *p = ds.ds[i]->dms; p != nullptr; p = p->next)
+        {
+            ++soCuon;
+            if (p->trangThai == SACH_DANG_MUON) ++dangMuon;
+        }
+    }
+    assert(soCuon == 314 && dangMuon == 46 && soLuot == 660);
+    HuyCayDocGia(cay);
+    HuyDanhSachDauSach(ds);
+}
+
 int main()
 {
+    KiemTraMau100();
+    cout << "OK - mau 100 dau sach, 314 cuon, 100 the, 660 luot muon\n";
     KiemTraTraRoiMat();
     KiemTraNhomTheLoai();
     cout << "OK - tra roi bao mat cung ngay, nhom the loai\n";
@@ -218,7 +244,7 @@ int main()
     KiemTraMuonLuiNgay();
     DanhSachDauSach ds;
     CayDocGia cay;
-    assert(DocFile(ds, cay, "DuLieu/DuLieuMau.txt"));
+    assert(DocFile(ds, cay, "KiemThu/Mau_3.txt"));
     assert(ds.soLuong == 3 && DemDocGia(cay) == 3 && cay.maTheDaCap == 20);
     KhoiTaoSoLuotMuon(cay, ds);
     assert(ds.ds[0]->soLuotMuon == 3 && ds.ds[1]->soLuotMuon == 2);
