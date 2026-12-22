@@ -1,0 +1,102 @@
+﻿THƯ VIỆN  |  BỘ DỮ LIỆU KIỂM THỬ
+Bản 04_CodeCuoiCung. Dữ liệu giả lập, không dùng thông tin thật.
+Tên, ISBN và tác giả dùng để thử chương trình, không phải danh mục xuất bản.
+
+MỞ NHANH TRÊN WINDOWS
+  1. Biên dịch ThuVienDev.dev, mở KiemThu/BoDuLieu/ChayThu.bat và bấm 2 để thử bộ 100.
+  2. Dùng phím mũi tên và Enter. Phím Esc quay lại. Xác nhận thoát để về cửa sổ chọn bộ.
+  3. Bấm 1 để mở lại phiên vừa thử, 2 để chọn bộ mới từ đầu, 0 để thoát.
+     Khi đã thoát hẳn, lần chạy mới sẽ bắt đầu lại từ mẫu.
+
+Mỗi lần chọn bộ, ChayThu.bat tạo thư mục riêng trong %TEMP% và in đường dẫn sau khi
+thoát chương trình. Nếu cần giữ kết quả, chép cả thư mục phiên ra nơi khác.
+File chính và bản sao lưu thật của nhóm không bị thay đổi.
+Phím 2 dùng DuLieu/DuLieuMau.txt, cùng file với lần chạy đầu bằng F11.
+Hai bộ 50 và 1.000, bộ rỗng và thư mục FileLoi nằm cạnh ChayThu.bat.
+Mở trực tiếp ThuVienDev.exe sẽ dùng dữ liệu làm việc của nhóm.
+
+CÁC MỐC ĐỐI CHIẾU TRƯỚC KHI THAO TÁC
+  Phím    Đầu sách     Cuốn      Thẻ    Trên kệ    Đang mượn    Thanh lý    Thẻ khóa
+   1            50      164       50        132           26           6           7
+   2           100      314      100        255           46          13          12
+   3         1.000    4.002    1.000      3.461          410         131         102
+   4             0        0        0          0            0           0           0
+
+  Phím    Lượt mượn    Đã trả    Báo mất    Độc giả quá hạn    Mã thẻ cấp tiếp
+   1            437       408          3                  8                  56
+   2            660       608          6                 16                 106
+   3          4.767     4.298         59                172               1.006
+   4              0         0          0                  0                   1
+
+Số cuốn thanh lý gồm cả cuốn bị mất lẫn cuốn thanh lý trực tiếp. Mã thẻ đã cấp
+cao hơn mã lớn nhất còn lại 5 đơn vị ở ba bộ lớn để thử tránh cấp lại mã đã xóa.
+Bộ 50 nạp thẻ theo thứ tự trộn, bộ 100 tăng dần, bộ 1.000 giảm dần để thử cây AVL.
+
+Mốc của các file .txt là 22/12/2026. ChayThu.bat dùng Windows PowerShell để dời
+ngày mượn và trả gần đây theo ngày máy trên bản sao. Hai lượt qua ngày 29/02 và giao
+năm của thẻ 11 được giữ nguyên. Nếu tự mở file .txt vào ngày khác, số ngày quá
+hạn sẽ thay đổi, ngày giao dịch sau ngày máy sẽ bị chương trình từ chối.
+
+THỬ CÁC CÂU a ĐẾN j  |  DÙNG BỘ 100
+Mỗi mục giả sử đang mở bộ mới. Các mã thẻ dưới đây cũng dùng được ở bộ 50 và 1.000.
+
+a. Quản lý độc giả
+   Thêm Le Linh, Nu. Thẻ mới là 106. Sửa tên, xóa thẻ này rồi thêm tiếp, phải ra 107.
+   Thẻ 9 đã trả hết nhưng còn lịch sử nên chương trình phải từ chối xóa.
+   Thẻ 1 chưa từng mượn nên có thể xóa. Nếu đã xóa, mở bộ mới trước khi làm tiếp.
+b. Danh sách độc giả
+   Theo tên rồi họ, bốn thẻ đầu là 2, 1, 9, 3. Cả bốn cùng tên An. Thẻ 1 và 9
+   trùng cả họ tên. Theo mã, bốn thẻ đầu là 1, 2, 3, 4. Thử chuyển trang bằng ← và →.
+c. Nhập sách
+   Thử ISBN trùng 9786040000019. Sau đó thêm đầu sách mới bằng các giá trị ở dòng dưới.
+   ISBN 9786040090003, tên Thu vien so, 225 trang, Le An, 2020, Tin hoc, 1 cuốn,
+   vị trí A-01-01. Mã cuốn mới là 9786040090003#1.
+   Có thể thử thêm cuốn, thanh lý cuốn trên kệ và thử thanh lý 9786040000019#1 đang cho mượn.
+d. Theo thể loại
+   Bộ 100 có 10 nhóm, bộ 50 có 5 nhóm. Tin hoc, TIN HOC và Tin   hoc phải vào
+   cùng một nhóm. Kiểm tra thứ tự tên sách trong nhóm.
+e. Tìm sách
+   Thử gõ cau truc rồi chọn gợi ý, tìm CAU TRUC DU LIEU hoặc gõ zzzzz để thử không khớp.
+   Tìm mã 9786040000019#3 phải thấy Cau truc du lieu, trên kệ A-01-03.
+   Riêng bộ 1.000, đối chiếu 9786040000125#100 trên kệ Z-03-04 và 9786040000125#1000
+   ở Z-25-08 do thẻ 12 giữ. Hai mã phải cho hai kết quả khác nhau.
+f. Mượn sách
+   Dùng cùng cuốn trên kệ 9786040000019#3, ngày hôm nay. Thử lần lượt thẻ 2 bị khóa,
+   thẻ 3 đã đủ ba cuốn và thẻ 4 đang quá hạn. Cả ba đều phải bị từ chối.
+   Thẻ 1 được mượn. Thử cho thẻ 5 mượn chính cuốn đó khi thẻ 1 còn giữ.
+   Khi chọn lại bộ mới, thẻ 5 có thể mượn vì cuốn đang giữ mới cách hôm nay 6 ngày.
+g. Trả sách và báo mất
+   Thẻ 8 bị khóa vẫn có thể trả 9786040000088#1. Thử ngày trả trước ngày mượn.
+   Với thẻ 1, mượn 9786040000019#3, trả, mượn lại rồi bấm M để báo mất trong cùng ngày.
+   Thử hủy, rồi làm lại và xác nhận. Thoát và mở lại đúng phiên. Thẻ 1 phải bị khóa,
+   cuốn #3 đã thanh lý, lượt đầu vẫn đã trả. Top 10 của Cau truc du lieu tăng từ 41 lên 43.
+h. Sách đang mượn
+   Thẻ 3 giữ Lap trinh C++, Mang may tinh, Co so du lieu. Thẻ 9 đã trả hết.
+   Thẻ 10 từng trả rồi mượn lại 9786040000101#1, chỉ liệt kê lượt đang giữ.
+i. Độc giả quá hạn
+   Thẻ 6 đứng đầu, giữ 2 cuốn nhưng chỉ xuất hiện 1 lần với 24 ngày quá hạn.
+   Thẻ 4 cách ngày mượn 7 ngày, quá hạn 1 ngày theo quy ước nhóm. Thẻ 5 chưa quá hạn.
+j. Top 10 đầu sách
+   Trước khi thay đổi, cả ba bộ cho cùng bảng dưới đây. Xem hai lần phải giữ số lượt.
+
+   01    41    Cau truc du lieu                06    25    Lap trinh Python
+   02    37    Lap trinh C++                   07    23    Thiet ke web
+   03    34    Mang may tinh                   08    19    Tri tue nhan tao
+   04    31    Co so du lieu                   09    16    Phan tich thuat toan
+   05    28    He dieu hanh                    10    14    Cong nghe phan mem
+
+THỬ MỞ FILE SAI  |  BẤM 5
+  Chọn một mã bên dưới. Chương trình phải báo lỗi mở dữ liệu và dừng, giữ nguyên
+  file lỗi. Phím 2 ở màn hình sau khi chạy đưa bạn về chọn bộ khác.
+  1   ISBN trùng                         7   Trạng thái cuốn lệch lịch sử
+  2   Mã thẻ trùng                       8   Cùng lúc giữ 4 cuốn
+  3   Mã cuốn sai thứ tự                 9   Thiếu một dòng lịch sử
+  4   Ngày 29/02/2025 không tồn tại       A   Mốc cấp thẻ thấp hơn mã hiện có
+  5   Ngày trả trước ngày mượn           B   Lịch sử trỏ tới cuốn không có trong kho
+  6   Hai thẻ mượn trùng thời gian       C   Mượn thêm khi đã quá hạn
+
+DÙNG FILE THỦ CÔNG
+  Trong một thư mục thử riêng, đặt ThuVienDev.exe cạnh thư mục DuLieu.
+  Sao chép mẫu muốn dùng vào DuLieu, đặt tên bản sao là ThuVien.txt rồi chạy từ
+  thư mục thử. Đổi DuLieuMau.txt sẽ không có tác dụng khi đã có ThuVien.txt.
+  Không ghi đè file dữ liệu thật. Mỗi mẫu đã có đầy đủ sách, thẻ và lịch sử.

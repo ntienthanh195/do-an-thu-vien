@@ -6,6 +6,12 @@ Giải nén trọn thư mục. Mở ThuVienDev.dev trong Dev-C++ 5.11 và nhấn
 
 Đọc [hướng dẫn kiểm tra năm lỗi](KiemThu/KiemTra5Loi.md) để xem cách thử và tên hàm cần học. Khi báo chưa lưu, thay đổi vẫn ở bộ nhớ đến khi ghi thành công hoặc bạn đồng ý thoát mà không lưu.
 
+## Dữ liệu demo
+
+Bấm **F11** trong `ThuVienDev.dev`. Lần đầu chạy trên bản sạch, màn hình tổng quan có **100 đầu sách, 314 cuốn, 100 độc giả và 46 cuốn đang được mượn**. Các lượt mượn trong [mẫu 100](DuLieu/DuLieuMau.txt) tính đến ngày 22/12/2026. Báo cáo quá hạn dùng ngày trên máy nên kết quả có thể thay đổi. Nếu đã có `DuLieu/ThuVien.txt`, chương trình tiếp tục dùng dữ liệu đã lưu.
+
+Để thử riêng bộ 50, 100, 1.000, thư viện rỗng hoặc 12 file lỗi, biên dịch trước rồi chạy [ChayThu.bat](KiemThu/BoDuLieu/ChayThu.bat). Mỗi phiên dùng bản sao trong thư mục tạm. Trình chạy điều chỉnh ngày giao dịch gần đây theo ngày máy. Xem [hướng dẫn a–j và kết quả dự kiến](KiemThu/BoDuLieu/HuongDan.txt).
+
 ## Ba chỗ cần xem khi ôn
 
 - **Trả rồi báo mất cùng ngày.** Xem `DungTruoc` trong `LichSuMuonTra.cpp`. Khi sắp lịch sử của cùng một cuốn, nếu hai lượt cùng ngày, lượt đã trả xong trong ngày phải đứng trước lượt báo mất. Thử mượn, trả, mượn lại rồi báo mất trong một ngày. Mở lại chương trình phải thấy hai lượt, cuốn đã thanh lý và thẻ bị khóa.
@@ -19,7 +25,7 @@ Ba thay đổi có AI hỗ trợ. Các ca thử tự động đặt trong `KiemT
 - Dev-C++ và `BienDich.bat` đều gọi `MoDuLieuBanDau`. Nếu chưa có cả file chính lẫn bản sao lưu, chương trình kiểm tra `DuLieu/DuLieuMau.txt` rồi tạo `DuLieu/ThuVien.txt`. Nếu đã có dữ liệu nhưng đọc lỗi, chương trình dừng và giữ nguyên các file.
 - Nếu mất file chính và còn `ThuVien_BanTruoc.txt`, hãy kiểm tra nội dung bản sao trước khi sao chép thành `ThuVien.txt`. Bản này phản ánh lần mở thành công trước, có thể thiếu giao dịch mới nhất.
 - Khi nhập lùi ngày, chương trình xét các cuốn độc giả còn giữ vào ngày đó. Mượn từ 01/09, trả 15/09 thì không được mượn thêm từ 08/09 đến hết 14/09. Ngày 15/09 được tính là trả trước, mượn sau. Khi đọc file, chương trình cũng kiểm tra từng ngày phát sinh lượt mượn. Xem `CoSachQuaHan7Ngay`, `KiemTraTungNgayMuon` và bài thử `KiemTraMuonLuiNgay`.
-- Để thử lần chạy đầu, giải nén bản riêng chỉ có dữ liệu mẫu, mở `ThuVienDev.dev` và nhấn F11. Xác nhận có 3 độc giả, 3 đầu sách, 6 cuốn. Thêm một thẻ, thoát và mở lại để kiểm tra thẻ vừa tạo vẫn còn.
+- Để thử lần chạy đầu, giải nén bản riêng chỉ có dữ liệu mẫu, mở `ThuVienDev.dev` và nhấn F11. Thêm một thẻ, thoát và mở lại để kiểm tra thẻ 106 vẫn còn. Mẫu có 100 độc giả và đã cấp tới mã 105.
 
 ## Ba lỗi đã sửa thêm và cách kiểm tra
 
@@ -50,7 +56,7 @@ Ba thay đổi có AI hỗ trợ. Các ca thử tự động đặt trong `KiemT
 
 ## Kiểm thử
 
-Chạy trong PowerShell tại thư mục này. Bài thử dùng dữ liệu mẫu và file tạm `kiemthu.tmp`.
+Chạy trong PowerShell tại thư mục này. Bài thử dùng mẫu 100, mẫu cũ `KiemThu/Mau_3.txt` và file tạm `kiemthu.tmp`.
 
 ```powershell
 $files = (Get-ChildItem MaNguon/*.cpp -Exclude main.cpp).FullName
