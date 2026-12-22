@@ -4,9 +4,9 @@ Cập nhật ngày 11/12/2026 từ GitHub `main` tại `f568f9a` và toàn bộ 
 
 ## 1. Chuẩn bị vấn đáp
 
-Mở [01_CauHoiVanDap](01_CauHoiVanDap/README.md). Bắt đầu bằng [bộ 167 câu hỏi](01_CauHoiVanDap/BO_CAU_HOI_VAN_DAP.md), rồi tham khảo bộ 86 câu lý thuyết CTDL khi cần ôn nền.
+**[Mở bản ôn chính của nhóm](01_CauHoiVanDap/README.md)** · [Ôn nhanh 20 phút](01_CauHoiVanDap/README.md#cau-03) · [Thử 12 mẫu lỗi](01_CauHoiVanDap/README.md#muc-thu-loi) · [Bảo vệ tổng hợp](01_CauHoiVanDap/README.md#muc-tong-hop)
 
-Các câu hỏi giúp luyện giải thích và truy vết. Bộ 167 câu bám bản demo AI, có mốc đối chiếu 16/11/2026; số dòng và đáp án cần kiểm lại với phiên bản code đang trình bày.
+Bản ôn gồm 140 câu theo chức năng a–j, kèm câu hỏi phụ và liên kết đến từng hàm trong [code cuối của nhóm](04_CodeCuoiCung/MaNguon). Bắt đầu ở [câu 71](01_CauHoiVanDap/README.md#cau-71) để theo luồng từ `main`.
 
 ## 2. Demo AI để tham khảo
 
