@@ -510,8 +510,8 @@ NutDocGia *NhapMaTheTimDocGia(CayDocGia &caydocgia, int x, int y)
     }
 }
 
-// Nhap ho, ten, phai vao dg. Tra ve false neu nhan Esc.
-static bool NhapHoTenPhai(int y, DocGia &dg)
+// Ve nhan va vi du mot lan khi mo mau nhap.
+static void VeNhanHoTenPhai(int y)
 {
     SetColor(MAU_XAM, MAU_DEN);
     InTai(56, y, "Ví dụ   Nguyen Van");
@@ -520,6 +520,11 @@ static bool NhapHoTenPhai(int y, DocGia &dg)
     InTai(4, y, "Họ và tên lót  :");
     InTai(4, y + 2, "Tên            :");
     InTai(4, y + 4, "Phái (Nam/Nu)  :");
+}
+
+// Nhap ho, ten, phai vao dg. Tra ve false neu nhan Esc.
+static bool NhapHoTenPhai(int y, DocGia &dg)
+{
     while (true)
     {
         if (!NhapChuoi(22, y, 30, false, dg.ho)) return false;
@@ -541,11 +546,14 @@ static bool NhapHoTenPhai(int y, DocGia &dg)
 
 static void ManHinhThemDocGia(DanhSachDauSach &ds, CayDocGia &cay)
 {
+    const int y = 5;
+    VeManHinh(1, "Thêm thẻ độc giả", "Enter: sang ô tiếp theo    Esc: quay lại");
+    VeNhanHoTenPhai(y);
+
     while (true)
     {
-        VeManHinh(1, "Thêm thẻ độc giả", "Enter: sang ô tiếp theo    Esc: quay lại");
         DocGia dg;
-        if (!NhapHoTenPhai(5, dg))
+        if (!NhapHoTenPhai(y, dg))
             return;
 
         // ma moi = ma lon nhat dang co + 1 nen khong trung voi ma nao trong cay
@@ -556,6 +564,10 @@ static void ManHinhThemDocGia(DanhSachDauSach &ds, CayDocGia &cay)
         if (!LuuSauThayDoi(ds, cay)) return;
         ThongBao("Đã thêm độc giả " + dg.ho + " " + dg.ten + ". Mã thẻ được cấp: " +
                      SoThanhChuoi(dg.maThe), false);
+
+        // NhapChuoi tu ve lai o ho o luot sau. Xoa ten va phai, ke ca o cho con tro.
+        XoaVung(22, y + 2, 15 + 1, 1);
+        XoaVung(22, y + 4, 3 + 1, 1);
     }
 }
 
@@ -570,6 +582,7 @@ static void ManHinhHieuChinhDocGia(DanhSachDauSach &ds, CayDocGia &cay)
             return;
 
         DocGia dg = p->thongTin; // ban sao de sua, chi ghi vao cay khi nhap xong
+        VeNhanHoTenPhai(7);
         if (!NhapHoTenPhai(7, dg))
             continue;
 
