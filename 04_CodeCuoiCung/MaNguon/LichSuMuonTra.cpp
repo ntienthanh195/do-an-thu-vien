@@ -7,7 +7,7 @@ void them_lich_su(NutDocGia &q, MuonTra muontra)
 {
 	MuonTra* muontraa=new MuonTra;
 	*muontraa= muontra;
-	 muontraa->next = nullptr;
+	muontraa->next = nullptr;
 	MuonTra* p=q.thongTin.dsMuonTra;
 	while(p!=nullptr && p->next!=nullptr)
 	{
@@ -124,9 +124,9 @@ bool DanhDauMatSach(NutDocGia &docgia, const string &masach)
     {
         p=p->next;
         if(p==nullptr)
-    {
-        return false;
-    }
+        {
+            return false;
+        }
     }
 
     if(p->maSach==masach)
