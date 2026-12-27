@@ -60,8 +60,8 @@ int SoSanhChuoiThuCong(const string &a, const string &b)
     return 1;
 }
 
-
-
+// [THANH] Bubble Sort cu, giu lai de doi chieu voi Merge Sort.
+/*
 void SapXepDocGiaTheoTen(const NutDocGia* ds[], int soLuong)
 {
     for (int i = 0; i < soLuong - 1; i++)
@@ -92,6 +92,49 @@ void SapXepDocGiaTheoTen(const NutDocGia* ds[], int soLuong)
         }
     }
 }
+*/
+// [THANH] AI ho tro viet Merge Sort. Chi doi vi tri cac con tro trong mang.
+static void MergeSortDocGiaTheoTen(const NutDocGia* ds[], const NutDocGia* tam[],
+                                  int trai, int phai)
+{
+    // Doan tu trai den phai co toi da mot phan tu thi da co thu tu.
+    if (trai >= phai) return;
+
+    // 1. Chia doi va sap xep tung nua.
+    int giua = trai + (phai - trai) / 2;
+    MergeSortDocGiaTheoTen(ds, tam, trai, giua);
+    MergeSortDocGiaTheoTen(ds, tam, giua + 1, phai);
+
+    // 2. Tron hai nua da sap xep vao mang tam.
+    int i = trai;
+    int j = giua + 1;
+    int k = trai;
+
+    while (i <= giua && j <= phai)
+    {
+        const DocGia &a = ds[i]->thongTin;
+        const DocGia &b = ds[j]->thongTin;
+        int ketQua = SoSanhChuoiThuCong(a.ten, b.ten);
+        if (ketQua == 0)
+            ketQua = SoSanhChuoiThuCong(a.ho, b.ho);
+
+        // Trung ca ten va ho thi lay ben trai truoc de giu thu tu ma the.
+        if (ketQua <= 0)
+            tam[k++] = ds[i++];
+        else
+            tam[k++] = ds[j++];
+    }
+
+    // 3. Chep phan con lai cua nua chua het.
+    while (i <= giua)
+        tam[k++] = ds[i++];
+    while (j <= phai)
+        tam[k++] = ds[j++];
+
+    // 4. Chep doan vua tron ve mang ds.
+    for (int viTri = trai; viTri <= phai; viTri++)
+        ds[viTri] = tam[viTri];
+}
 
 // [THANH] Ghep cac buoc in theo ten, AI ho tro theo yeu cau cua Thanh.
 void InDocGiaTheoTen(const CayDocGia &cay, ostream &out)
@@ -104,7 +147,11 @@ void InDocGiaTheoTen(const CayDocGia &cay, ostream &out)
     int soLuong = 0;
 
     ThuThapDocGia(cay.root, ds, soLuong, sucChua);
-    SapXepDocGiaTheoTen(ds, soLuong);
+
+    // Cap phat mang tam mot lan, dung chung cho cac lan tron.
+    const NutDocGia** tam = new const NutDocGia*[soLuong];
+    MergeSortDocGiaTheoTen(ds, tam, 0, soLuong - 1);
+    delete[] tam;
 
     for (int i = 0; i < soLuong; i++)
     {
