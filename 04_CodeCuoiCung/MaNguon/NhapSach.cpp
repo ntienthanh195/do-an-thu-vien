@@ -83,40 +83,48 @@ int TimViTriChenTheoTen(const DanhSachDauSach& ds, const DauSach& d) {
     return l;
 }
 
-bool ThemDauSach(DanhSachDauSach &ds, const DauSach &d, string &loi){
-    // that bai
-    // KIEM TRA SO LUONG DAU SACH
-    if(ds.soLuong >= MAX_DAU_SACH){
+bool ThemDauSach(DanhSachDauSach &ds, const DauSach &d, string &loi)
+{
+    if (ds.soLuong >= MAX_DAU_SACH)
+    {
         loi = "Danh sach dau sach da day!\n";
         return false;
     }
-    // KIEM TRA CON TRO DMS CUA DAU SACH MOI
-    else if (d.dms != nullptr) {
-    loi = "Dau sach moi khong duoc co san danh muc cuon!\n";
-    return false;
+
+    if (d.dms != nullptr)
+    {
+        loi = "Dau sach moi khong duoc co san danh muc cuon!\n";
+        return false;
     }
-    // KIEM TRA CAC LOI HOP LE DAU SACH
-    else if(!HopLeDauSach(d, loi)) return false;
-    // KIEM TRA TRUNG ISBN
-    else if(TimDauSachTheoISBN(ds, d.ISBN) != nullptr){
+
+    if (!HopLeDauSach(d, loi))
+        return false;
+
+    if (TimDauSachTheoISBN(ds, d.ISBN) != nullptr)
+    {
         loi = "ISBN da ton tai, khong the them trung!\n";
         return false;
     }
-    int vitriChen = TimViTriChenTheoTen(ds, d);
-    // KIEM TRA CON TRO NULL O TRONG DANH SACH DAU SACH
-    if(vitriChen == -1){
+
+    int viTriChen = TimViTriChenTheoTen(ds, d);
+
+    if (viTriChen == -1)
+    {
         loi = "Danh sach dau sach bi hong!\n";
         return false;
     }
-    // thanh cong
-    for(int i = ds.soLuong; i > vitriChen; --i){
-        ds.ds[i] = ds.ds[i-1];
-    }
-    // chuẩn hóa ISBN, TEN SACH, TAC GIA, THE LOAI O HAM ManHinhNhapDauSach
-    ds.ds[vitriChen] = new DauSach(d);
-    // Luu cung dang 13 chu so ma ham tim va ham kiem tra trung su dung.
-    ds.ds[vitriChen]->ISBN = ChuanHoaISBN(d.ISBN);
+
+    // Cap phat truoc khi doi mang
+    DauSach *moi = new DauSach(d);
+    moi->ISBN = ChuanHoaISBN(d.ISBN);
+
+    // Don cac dau sach sang phai de chen vao vi tri
+    for (int i = ds.soLuong; i > viTriChen; --i)
+        ds.ds[i] = ds.ds[i - 1];
+
+    ds.ds[viTriChen] = moi;
     ++ds.soLuong;
+
     loi = "";
     return true;
 }
