@@ -128,29 +128,6 @@ void them_cay(CayDocGia &caydocgia, const DocGia &docGiaMoi)
 }
 
 // [THANH] Thành phụ trách.
-static NutDocGia* TachNutNhoNhat(NutDocGia* root, NutDocGia* &nutNhoNhat)
-{
-    if (root == nullptr)
-    {
-        nutNhoNhat = nullptr;
-        return nullptr;
-    }
-
-    if (root->left == nullptr)
-    {
-        nutNhoNhat = root;
-
-        NutDocGia* conPhai = root->right;
-        nutNhoNhat->right = nullptr;
-
-        return conPhai;
-    }
-
-    root->left = TachNutNhoNhat(root->left, nutNhoNhat);
-    return CanBangLai(root);
-}
-
-// [THANH] Thành phụ trách.
 static NutDocGia* XoaNutAVL(NutDocGia* root, int mathe)
 {
     if (root == nullptr)
@@ -166,43 +143,26 @@ static NutDocGia* XoaNutAVL(NutDocGia* root, int mathe)
     }
     else
     {
-        NutDocGia* p = root;
-
-        // Nút lá
-        if (p->left == nullptr && p->right == nullptr)
+        // Nút có một con hoặc không có con
+        if (root->left == nullptr || root->right == nullptr)
         {
-            delete p;
-            return nullptr;
-        }
+            NutDocGia* con =
+                root->left != nullptr ? root->left : root->right;
 
-        // Chỉ có con trái
-        if (p->right == nullptr)
-        {
-            NutDocGia* con = p->left;
-            delete p;
+            delete root;
             return con;
         }
 
-        // Chỉ có con phải
-        if (p->left == nullptr)
-        {
-            NutDocGia* con = p->right;
-            delete p;
-            return con;
-        }
-
-        // Có đủ hai con
-        NutDocGia* nutThayThe = nullptr;
-        NutDocGia* nhanhPhaiConLai =
-            TachNutNhoNhat(p->right, nutThayThe);
-
-        nutThayThe->left = p->left;
-        nutThayThe->right = nhanhPhaiConLai;
-
-        root = nutThayThe;
-        delete p;
+        // Nút có hai con: lấy nút nhỏ nhất ở cây con phải
+        NutDocGia* nutNhoNhat = root->right;
+        while (nutNhoNhat->left != nullptr)
+            nutNhoNhat = nutNhoNhat->left;
+        root->thongTin = nutNhoNhat->thongTin;
+        root->right = XoaNutAVL(
+            root->right,
+            nutNhoNhat->thongTin.maThe
+        );
     }
-
     return CanBangLai(root);
 }
 

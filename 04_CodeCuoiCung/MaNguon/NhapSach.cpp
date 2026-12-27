@@ -137,8 +137,6 @@ void HuyDanhSachDauSach(DanhSachDauSach &ds)
     ds.soLuong = 0;
 }
 
-/* ===================== MAN HINH ===================== */
-
 // [AI] Chi doc du lieu tam. Esc o mot trong hai o se huy ca phieu.
 static int NhapSoCuonVaViTri(const DanhSachDauSach &ds, int y, string &viTri)
 {
