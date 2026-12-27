@@ -64,27 +64,70 @@ CuonSach *TimCuonSachToanCuc(const DanhSachDauSach &ds, const string &ma, DauSac
 }
 
 
-string SinhMaSachTuDong(const DauSach &d)
+bool SinhMaSachTuDong(const ThuVien &tv, const DauSach &d, string &ma, string &loi)
 {
-    int soCuoi = 0;
-    CuonSach *p = d.dms;
-    while (p != nullptr && p->next != nullptr)
+    (void)tv;
+    ma = "";
+
+    if (!HopLeDauSach(d, loi))
+        return false;
+
+    if (d.dms == nullptr)
+    {
+        ma = d.ISBN + "#1";
+        return true;
+    }
+
+    // Tim cuon cuoi cung
+    const CuonSach *p = d.dms;
+    while (p->next != nullptr)
         p = p->next;
 
-    if (p != nullptr)
+    int n = DoDaiChuoi(p->maSach);
+    int viTriThang = -1;
+
+    // Tim vi tri '#'
+    for (int i = 0; i < n; ++i)
     {
-        string phanSo = "";
-        bool quaDauThang = false;
-        for (char c : p->maSach)
+        if (p->maSach[i] == '#')
         {
-            if (quaDauThang)
-                phanSo += c;
-            else if (c == '#')
-                quaDauThang = true;
+            viTriThang = i;
+            break;
         }
-        ChuoiThanhSo(phanSo, soCuoi);
     }
-    return d.ISBN + "#" + SoThanhChuoi(soCuoi + 1);
+
+    if (viTriThang == -1)
+    {
+        loi = "Loi: Ma sach cu thieu ky tu '#'.\n";
+        return false;
+    }
+
+    int soCu = 0;
+    int soChuSo = n - viTriThang - 1;
+
+    // Phan so N phai co tu 1 den 9 chu so
+    if (soChuSo < 1 || soChuSo > 9)
+    {
+        loi = "Loi: Phan so N cua ma sach cu khong hop le.\n";
+        return false;
+    }
+
+    // Doc phan so sau '#'
+    for (int i = viTriThang + 1; i < n; ++i)
+    {
+        char c = p->maSach[i];
+
+        if (c < '0' || c > '9')
+        {
+            loi = "Loi: Phan so N cua ma sach cu khong hop le.\n";
+            return false;
+        }
+
+        soCu = soCu * 10 + (c - '0');
+    }
+
+    ma = d.ISBN + "#" + SoThanhChuoi(soCu + 1);
+    return true;
 }
 
 // Them mot cuon co san ma vao cuoi danh muc (dung khi doc file).
