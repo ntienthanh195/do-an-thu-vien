@@ -210,8 +210,6 @@ void HuyCayDocGia(CayDocGia &caydocgia)
 {
     Huydocgia(caydocgia.root);
 }
-
-// [THANH] Hieu chinh thong tin the va cap ma the tiep theo.
 bool HieuChinhDocGia(CayDocGia &caydocgia, int mathe,
                     string Ho, string Ten, string Phai,
                     int trangthaiThe)
@@ -244,20 +242,6 @@ bool HieuChinhDocGia(CayDocGia &caydocgia, int mathe,
     return true;
 }
 
-// [THANH] Ham trong ban Thai cap nhat f568f9a.
-// Chuyen sang struct CayDocGia cua MaNguonUpdate, truy cap goc qua root.
-int MaTheLonNhat(const CayDocGia &caydocgia)
-{
-    const NutDocGia* p = caydocgia.root;
-    if (p == nullptr) return 0;
-
-    while (p->right != nullptr)
-    {
-        p = p->right;
-    }
-
-    return p->thongTin.maThe;
-}
 
 // [THANH] Thành phụ trách.
 int SinhMaTheTiepTheo(int &maTheDaCap)
@@ -285,7 +269,6 @@ void InThongTinDocGia(int x, int y, const NutDocGia &docgia)
     SetColor(MAU_TRANG, MAU_DEN);
 }
 
-// Nhap ma the tai (x, y) cho toi khi tim thay doc gia. Tra ve nullptr neu nhan Esc.
 NutDocGia *NhapMaTheTimDocGia(CayDocGia &caydocgia, int x, int y)
 {
     InTai(x, y, "Mã hoặc tên");

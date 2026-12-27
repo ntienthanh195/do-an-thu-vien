@@ -72,29 +72,12 @@ void KhoiTaoSoLuotMuon(const CayDocGia &cay,
         // 4. Duyet tung luot muon cua doc gia nay
         while (q != nullptr)
         {
-            bool timThay = false;
-
             // 5. Tim dau sach chua cuon da duoc muon
-            for (int j = 0;
-                 j < dsDauSach.soLuong && !timThay;
-                 j++)
+            DauSach *dauSach = nullptr;
+            if (TimCuonSachToanCuc(dsDauSach, q->maSach, dauSach) != nullptr)
             {
-                DauSach* dauSach = dsDauSach.ds[j];
-                CuonSach* cuon = dauSach->dms;
-
-                while (cuon != nullptr)
-                {
-                    if (cuon->maSach == q->maSach)
-                    {
-                        dauSach->soLuotMuon++;
-                        timThay = true;
-                        break;
-                    }
-
-                    cuon = cuon->next;
-                }
+                dauSach->soLuotMuon++;
             }
-
             q = q->next;
         }
     }
